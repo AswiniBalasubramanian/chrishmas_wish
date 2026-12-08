@@ -141,7 +141,7 @@ async function saveTree(){const b=$('#wNext');b.disabled=true;b.textContent='Pla
   const t={name:String(wz.name).trim().slice(0,30),style:wz.style,color:wz.color,top:wz.top,bg:wz.bg,code:wz.edit?myTree.code:mkCode(),pub,at:Date.now()};
   await S.save(t);LS.set('wp3-name',t.name);myTree=cleanTree({...t,owner:me.id});$('#mineBtn').hidden=false;sfx.hang();
   const wasEdit=wz.edit;kill3();wP3=null;location.hash='tree-'+t.code;if(!wasEdit)setTimeout(openReady,500);else toast('Your tree is updated.')}
- catch(e){toast('Your tree could not be saved. Check your connection and try again.',5000)}
+ catch(e){toast(e&&e.message&&e.message!=='Request failed'&&!/fetch|network/i.test(e.message)?e.message:'Your tree could not be saved. Check your connection and try again.',6000)}
  b.disabled=false;b.innerHTML=(wz.edit?'Save changes':'Save my tree')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 
 /* ---------- tree page ---------- */
@@ -228,7 +228,7 @@ async function sendWish(){const b=$('#cNext');if(b.disabled||!cur)return;b.disab
  try{if(d.open||!cur.pub||!CS)o.text=text;else o.seal=await seal(text,cur.pub);if(!d.open&&!o.seal)o.open=true,o.text=text;
   const id=await S.add('ornaments',o);newId=id;const mine=LS.get('wp3-mine',{});mine[id]=text;LS.set('wp3-mine',mine);if(d.from.trim())LS.set('wp3-name',d.from.trim());
   draft=null;closeAll();sfx.hang();if(mode==='3d'||me.local)renderWishes();burst(x,y);openDone(o,text)}
- catch(e){toast('Your wish could not be sent. Check your connection and try again.',4500)}b.disabled=false}
+ catch(e){toast(e&&e.message&&e.message!=='Request failed'&&!/fetch|network/i.test(e.message)?e.message:'Your wish could not be sent. Check your connection and try again.',6000)}b.disabled=false}
 function pcMark(code,open){const d=new Date(),day=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toUpperCase(),yr=d.getFullYear();
  const wav=[0,1,2,3].map(i=>`<path d="M112 ${36+i*11}q10-6 20 0t20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#3b332c" stroke-width="1.6" opacity=".75"/>`).join('');
  return`<defs><path id="pcArc" d="M60 60m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>${wav}
