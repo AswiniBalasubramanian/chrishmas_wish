@@ -85,9 +85,9 @@ $('#mineBtn').onclick=goMine;$('#openMine').onclick=goMine;
 
 /* home */
 const SAMPLE=[['red',.62,-.5],['gold',.4,.35],['bell',.75,.55],['cane',.3,-.2],['heart',.5,.9],['flake',.2,-.9],['owl',.82,-.9],['blue',.55,.05],['ginger',.25,.7],['drop',.68,-.15]];
-async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'green',top:'star',bg:'window'};
+async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'green',top:'star',bg:'plain'};
  art.innerHTML=WP.miniScene(t,'h');
- if(WP.has3D()&&!RM){try{const g=await make3($('#heroT3'),{floorV:.885});if(view!=='vHome'||G3!==g)return;g.set({...t});g.setWishes(SAMPLE.map(([k,h,a],i)=>({id:'s'+i,orn:k,h3:h,a3:a,label:''})));g.setGifts(['red','green','blue','gold'].map((w,i)=>({id:'sg'+i,wrap:w,label:['Mum','Sam','Ivy','Raj'][i]})));g.start();art.innerHTML=WP.bgSVG('window','h')}catch(e){}}
+ if(WP.has3D()&&!RM){try{const g=await make3($('#heroT3'),{floorV:.885});if(view!=='vHome'||G3!==g)return;g.set({...t});g.setWishes(SAMPLE.map(([k,h,a],i)=>({id:'s'+i,orn:k,h3:h,a3:a,label:''})));g.setGifts(['red','green','blue','gold'].map((w,i)=>({id:'sg'+i,wrap:w,label:['Mum','Sam','Ivy','Raj'][i]})));g.start();art.innerHTML=''}catch(e){}}
  $('#openMine').hidden=!myTree;
  try{const list=(await S.list()).map(cleanTree).filter(t=>t&&t.code);$('#treesSec').hidden=!list.length;
   $('#trees').innerHTML=list.sort((a,b)=>(b.owner===me.id)-(a.owner===me.id)||b.at-a.at).map((t,i)=>`<a class="tcard" href="#tree-${esc(t.code)}"><div class="th"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${WP.miniScene(t,'c'+i)}</svg></div><b>${esc(ownerTitle(t.name))}</b><span>${t.owner===me.id?'Your tree':'Code '+esc(t.code)}</span></a>`).join('')}catch(e){$('#treesSec').hidden=true}}
@@ -338,13 +338,18 @@ $('#shareBtn').onclick=openReady;$('#editBtn').onclick=()=>{location.hash='edit'
 /* ---------- start ---------- */
 async function boot(){
  let db=null;S=localStore();
- if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/health',{cache:'no-store'});const hj=r.ok?await r.json():null;if(hj&&hj.ok){S=apiStore(hj.live!==false);BASE=location.origin+location.pathname;if(!window.WP_THREE)window.WP_THREE='/vendor/three/'}}catch(e){}}
+ if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){
+  /* website: start the 3D library download right away, and only wait for the health check on hosts we have not seen before */
+  const known=LS.get('wp3-host',null);if(known&&known.api){S=apiStore(!!known.live);BASE=location.origin+location.pathname;if(!window.WP_THREE)window.WP_THREE='/vendor/three/';if(WP.has3D())WP.load3D().catch(()=>{});
+   fetch('/api/health',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(h=>LS.set('wp3-host',{api:!!(h&&h.ok),live:!!(h&&h.live)})).catch(()=>{})}
+  else{try{const r=await fetch('/api/health',{cache:'no-store'});const hj=r.ok?await r.json():null;LS.set('wp3-host',{api:!!(hj&&hj.ok),live:!!(hj&&hj.live)});if(hj&&hj.ok){S=apiStore(hj.live!==false);BASE=location.origin+location.pathname;if(!window.WP_THREE)window.WP_THREE='/vendor/three/'}}catch(e){}}}
+ if(WP.has3D())WP.load3D().catch(()=>{});
  if(!me.web&&window.claude&&window.claude.use){const timer=new Promise(r=>setTimeout(()=>r(null),10000));db=await Promise.race([window.claude.use('db').catch(()=>null),timer])}
  if(db){try{const user=await window.claude.use('user').catch(()=>null);const id=user?await user.id().catch(()=>null):null;const cw=user&&user.can?await user.can('data.write').catch(()=>null):null;
   if(id){me={id,canWrite:cw!==false,local:false};S=dbStore(db)}}catch(e){}}
  try{myTree=cleanTree(await S.mine());if(myTree)myTree.owner=me.id}catch(e){myTree=null}
  $('#mineBtn').hidden=!myTree;ready=true;route()}
-$('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'window'},'h');boot();
+$('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'plain'},'h');boot();
 }
 </script>
 </body>

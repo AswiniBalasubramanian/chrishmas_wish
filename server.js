@@ -3,6 +3,7 @@
 // Run: node server.js   (PORT and DATA_DIR are optional environment variables)
 // The same API also runs on Vercel (api/index.js) with Upstash Redis storage.
 const http = require('http');
+const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 const { handle, fileStore, redisStore } = require('./lib/core');
@@ -56,7 +57,18 @@ const app = async (req, res) => {
   if (!f.startsWith(PUB)) { res.writeHead(403); return res.end('Forbidden'); }
   fs.readFile(f, (err, buf) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    const ext = path.extname(f), type = MIME[ext] || 'application/octet-stream';
+    // vendor files and photos never change under the same name: let browsers and the CDN keep them
+    const cache = /^\/(vendor|bg)\//.test(p) ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate';
+    const etag = '"' + require('crypto').createHash('sha1').update(buf).digest('base64').slice(0, 20) + '"';
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag, 'Cache-Control': cache }); return res.end(); }
+    const h = { 'Content-Type': type, 'Cache-Control': cache, ETag: etag, Vary: 'Accept-Encoding' };
+    const ae = String(req.headers['accept-encoding'] || '');
+    if (/^(text|application\/json)|javascript|svg/.test(type) && buf.length > 1024) {
+      if (/\bbr\b/.test(ae)) { h['Content-Encoding'] = 'br'; return zlib.brotliCompress(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 } }, (e, z) => { res.writeHead(200, h); res.end(z); }); }
+      if (/\bgzip\b/.test(ae)) { h['Content-Encoding'] = 'gzip'; return zlib.gzip(buf, { level: 6 }, (e, z) => { res.writeHead(200, h); res.end(z); }); }
+    }
+    res.writeHead(200, h);
     res.end(buf);
   });
 };
