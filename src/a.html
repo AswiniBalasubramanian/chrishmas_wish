@@ -8,7 +8,7 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE warm, festive and cosy: Christmas Eve, friends writing to friends
    IDEA a hand-painted pine you grow yourself, where every wish is a letter tied on as an ornament
@@ -312,6 +312,53 @@ p{margin:0}
 .done .lnk{margin-top:6px}
 
 @keyframes up{from{transform:translateY(40px);opacity:0}}
+/* postcard shown after a wish is sent */
+.pcov{background:#1a120c;align-items:stretch;justify-items:stretch;overflow:auto;animation:fade .35s}
+.pcbg{position:fixed;inset:0;background:#2a1a10 center/cover no-repeat;transform:scale(1.04);animation:pcz 14s ease-out both}
+.pcbg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,6,.18),rgba(20,12,6,.05) 40%,rgba(20,12,6,.55))}
+@keyframes pcz{to{transform:scale(1)}}
+.pcx{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3;background:rgba(20,12,6,.42);color:#fff;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pcwrap{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:64px 14px max(24px,env(safe-area-inset-bottom))}
+.pcshadow{width:min(860px,100%);filter:drop-shadow(0 30px 34px rgba(18,9,3,.5)) drop-shadow(0 4px 6px rgba(18,9,3,.25));animation:pcin .9s cubic-bezier(.16,1,.3,1) both .1s}
+@keyframes pcin{from{opacity:0;transform:translateY(40px) rotate(-3deg) scale(.96)}to{opacity:1;transform:none}}
+.pcard{--r:11px;position:relative;background:#efebe3;color:#2c2622;padding:calc(var(--r) + 40px) calc(var(--r) + 40px) calc(var(--r) + 34px);display:grid;grid-template-columns:1fr 1.15fr;grid-template-areas:"head head" "addr msg";column-gap:34px;row-gap:20px;
+ -webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+ mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.pcard:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 80% at 20% 0,rgba(255,255,255,.7),transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pchead{grid-area:head;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative}
+.pctitle{font:400 clamp(40px,6.4vw,62px)/.92 'Instrument Serif',Georgia,serif;letter-spacing:-.005em;text-transform:uppercase;color:#2c2622;margin:6px 0 0}
+.pcstamps{position:relative;flex:0 0 auto;width:clamp(150px,30vw,300px);padding-left:12%}
+.pcstamp{--r:5px;background:#e3ddd2;padding:calc(var(--r) + 6px);aspect-ratio:4/3;
+ -webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+ mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.pcstamp svg{display:block;width:100%;height:100%}
+.pcmini{--r:4px;position:absolute;left:0;top:30%;width:30%;aspect-ratio:3/4.2;background:#ddd5c6;padding:calc(var(--r) + 3px);filter:drop-shadow(0 4px 6px rgba(40,25,10,.25));
+ -webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+ mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.pcminiIn{width:100%;height:100%;border:1px solid #8f8576;background:#cfc6b5;display:grid;place-items:center}
+.pcminiIn img,.pcminiIn svg{width:88%;height:auto;display:block}
+.pcmsg{grid-area:msg;align-self:start;min-width:0}
+.pcmsg p{margin:0;font:500 clamp(22px,2.6vw,27px)/44px Caveat,cursive;color:#2c2622;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(44px * 7);overflow:auto}
+.pcaddr{grid-area:addr;align-self:end;min-width:0}
+.pcline{display:flex;gap:6px;align-items:baseline;padding:12px 0 10px;border-bottom:1.5px solid #bdb4a7;font:500 16px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;color:#2c2622}
+.pcline span{color:#6c6256}.pcline b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcmark{display:block;width:min(250px,100%);height:auto;margin:22px 0 0 6px;transform:rotate(-6deg)}
+.pcnote{margin:0;color:#fff;font-weight:600;text-align:center;text-shadow:0 1px 12px rgba(0,0,0,.6);max-width:34em}
+.pcacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pcacts .btn{min-width:200px}
+.pcacts .btn.ghost{background:rgba(20,12,6,.45);color:#fff;border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none}
+@media(max-width:640px){
+ .pcard{--r:8px;grid-template-columns:1fr;grid-template-areas:"head" "msg" "addr";padding:calc(var(--r) + 24px) calc(var(--r) + 20px) calc(var(--r) + 22px);row-gap:14px}
+ .pchead{align-items:center}
+ .pctitle{font-size:clamp(26px,8vw,32px);white-space:nowrap}
+ .pcstamps{width:50%;padding-left:20%}
+ .pcmini{width:36%;top:24%}
+ .pcmsg p{font-size:22px;line-height:36px;max-height:calc(36px * 6)}
+ .pcline{font-size:15px;padding:10px 0 8px}
+ .pcmark{width:190px;margin-top:14px}
+ .pcacts{width:100%;flex-direction:column}.pcacts .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.pcbg,.pcshadow{animation:none}}
 @media(min-width:760px){.ov{align-items:center}.sheet{border-radius:26px;max-height:88vh}}
 @media(min-width:980px){
  .tv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:clamp(28px,4vw,64px);row-gap:22px}
@@ -495,13 +542,25 @@ p{margin:0}
  <button class="btn wide" type="button" data-close>See my tree</button>
 </div></div>
 
-<div class="ov" id="doneOv" hidden><div class="sheet dark done" role="dialog" aria-modal="true" aria-labelledby="doneH">
- <div class="shd"><span style="flex:1"></span><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
- <svg class="doneArt" viewBox="-24 -26 48 50" id="doneSvg" aria-hidden="true"></svg>
- <h2 id="doneH">Your wish is on the tree.</h2>
- <p id="doneP">It is hanging on the tree now.</p>
- <button class="btn wide" type="button" id="doneMine">Create my own tree</button>
- <button class="lnk" type="button" data-close id="doneBack">Back to the tree</button>
-</div></div>
+<div class="ov pcov" id="doneOv" hidden role="dialog" aria-modal="true" aria-labelledby="doneH">
+ <div class="pcbg" id="pcBg"></div>
+ <button class="x pcx" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+ <div class="pcwrap">
+  <div class="pcshadow"><article class="pcard">
+   <div class="pchead">
+    <h2 id="doneH" class="pctitle">Christmas<br>post card</h2>
+    <div class="pcstamps"><div class="pcstamp"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" id="pcScene" aria-hidden="true"></svg></div><div class="pcmini"><div class="pcminiIn" id="pcOrn"></div></div></div>
+   </div>
+   <div class="pcmsg"><p id="pcText"></p></div>
+   <div class="pcaddr">
+    <div class="pcline"><span>To:</span> <b id="pcTo"></b></div>
+    <div class="pcline"><span>From:</span> <b id="pcFrom"></b></div>
+    <svg class="pcmark" viewBox="0 0 250 120" id="pcMark" aria-hidden="true"></svg>
+   </div>
+  </article></div>
+  <p class="pcnote" id="doneP">Your wish is hanging on the tree now.</p>
+  <div class="pcacts"><button class="btn" type="button" data-close id="doneBack">See the tree</button><button class="btn ghost" type="button" id="doneMine">Create my own tree</button></div>
+ </div>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>

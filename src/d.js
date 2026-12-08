@@ -62,7 +62,7 @@ function apiStore(live){let id=LS.get('wp3-me',null);if(!id||!id.uid){const r=()
   watch:(kind,c,cb)=>{const f=()=>call('GET',`/api/items/${kind}?tree=${encodeURIComponent(c)}`).then(cb,()=>{});f();return listen(c,f)},
   add:async(kind,o)=>(await call('POST','/api/items/'+kind,o)).id,del:(kind,i)=>call('DELETE',`/api/items/${kind}/${i}`),
   key:()=>call('GET','/api/key'),setKey:k=>call('PUT','/api/key',k)}}
-const cleanTree=t=>t&&({name:String(t.name||'').slice(0,30),style:t.style==='painted'?'painted':'3d',color:WP.TCM[t.color]?t.color:'green',top:WP.TM[t.top]?t.top:'star',bg:WP.BM[t.bg]?t.bg:'room',code:String(t.code||'').slice(0,8),pub:typeof t.pub==='string'?t.pub.slice(0,2000):'',owner:String(t.owner||''),at:+t.at||0});
+const cleanTree=t=>t&&({name:String(t.name||'').slice(0,30),style:t.style==='painted'?'painted':'3d',color:WP.TCM[t.color]?t.color:'green',top:WP.TM[t.top]?t.top:'star',bg:WP.BM[t.bg]?t.bg:'window',code:String(t.code||'').slice(0,8),pub:typeof t.pub==='string'?t.pub.slice(0,2000):'',owner:String(t.owner||''),at:+t.at||0});
 const cleanItem=(d)=>{const x=+d.x,y=+d.y,h=+d.h3,a=+d.a3;return{id:String(d.id),by:String(d.by||''),orn:WP.OM[d.orn]?d.orn:'red',wrap:WP.WM[d.wrap]?d.wrap:'red',x:isFinite(x)?Math.min(560,Math.max(40,x)):300,y:isFinite(y)?Math.min(690,Math.max(220,y)):520,h3:isFinite(h)?Math.min(.95,Math.max(.05,h)):.5,a3:isFinite(a)?a:0,from:String(d.from||'').slice(0,30),hide:!!d.hide,open:!!d.open,text:String(d.text||'').slice(0,1000),seal:typeof d.seal==='string'?d.seal.slice(0,4000):'',at:+d.at||0}};
 const nameOf=w=>w.hide?'Anonymous':(w.from||'A friend');
 
@@ -85,9 +85,9 @@ $('#mineBtn').onclick=goMine;$('#openMine').onclick=goMine;
 
 /* home */
 const SAMPLE=[['red',.62,-.5],['gold',.4,.35],['bell',.75,.55],['cane',.3,-.2],['heart',.5,.9],['flake',.2,-.9],['owl',.82,-.9],['blue',.55,.05],['ginger',.25,.7],['drop',.68,-.15]];
-async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'green',top:'star',bg:'room'};
+async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'green',top:'star',bg:'window'};
  art.innerHTML=WP.miniScene(t,'h');
- if(WP.has3D()&&!RM){try{const g=await make3($('#heroT3'),{floorV:.885});if(view!=='vHome'||G3!==g)return;g.set({...t});g.setWishes(SAMPLE.map(([k,h,a],i)=>({id:'s'+i,orn:k,h3:h,a3:a,label:''})));g.setGifts(['red','green','blue','gold'].map((w,i)=>({id:'sg'+i,wrap:w,label:['Mum','Sam','Ivy','Raj'][i]})));g.start();art.innerHTML=WP.bgSVG('room','h')}catch(e){}}
+ if(WP.has3D()&&!RM){try{const g=await make3($('#heroT3'),{floorV:.885});if(view!=='vHome'||G3!==g)return;g.set({...t});g.setWishes(SAMPLE.map(([k,h,a],i)=>({id:'s'+i,orn:k,h3:h,a3:a,label:''})));g.setGifts(['red','green','blue','gold'].map((w,i)=>({id:'sg'+i,wrap:w,label:['Mum','Sam','Ivy','Raj'][i]})));g.start();art.innerHTML=WP.bgSVG('window','h')}catch(e){}}
  $('#openMine').hidden=!myTree;
  try{const list=(await S.list()).map(cleanTree).filter(t=>t&&t.code);$('#treesSec').hidden=!list.length;
   $('#trees').innerHTML=list.sort((a,b)=>(b.owner===me.id)-(a.owner===me.id)||b.at-a.at).map((t,i)=>`<a class="tcard" href="#tree-${esc(t.code)}"><div class="th"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${WP.miniScene(t,'c'+i)}</svg></div><b>${esc(ownerTitle(t.name))}</b><span>${t.owner===me.id?'Your tree':'Code '+esc(t.code)}</span></a>`).join('')}catch(e){$('#treesSec').hidden=true}}
@@ -97,13 +97,13 @@ $('#codeForm').onsubmit=e=>{e.preventDefault();const c=$('#codeIn').value.trim()
 let wz=null,wi=0;
 const STEPS=[{t:'Name your tree',s:"Your friends will see it as “your name's tree”."},{t:'Choose a style',s:'A hand-painted tree, or a real 3D tree you can spin.'},{t:'Pick a colour',s:'The colour of the branches.'},{t:'Add a topper',s:'What sits at the very top.'},{t:'Set the scene',s:'Where your tree stands.'}];
 function openWizard(edit){if(!me.canWrite){show('vHome');toast('You can view trees here. Ask the owner to share this page with you as an Editor to make your own.',5000);return}
- show('vCreate');wz=edit&&myTree?{...myTree}:{name:LS.get('wp3-name',''),style:WP.has3D()?'3d':'painted',color:'green',top:'star',bg:'room'};wz.edit=!!(edit&&myTree);wi=wz.edit?1:0;wStep();wPrev(true)}
+ show('vCreate');wz=edit&&myTree?{...myTree}:{name:LS.get('wp3-name',''),style:WP.has3D()?'3d':'painted',color:'green',top:'star',bg:'window'};wz.edit=!!(edit&&myTree);wi=wz.edit?1:0;wStep();wPrev(true)}
 function wStep(){const st=STEPS[wi];$('#stepN').textContent=`Step ${wi+1} of 5`;$('#wTitle').textContent=st.t;$('#wSub').textContent=st.s;$$('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=wi));
  $('#wBack').textContent=wi?'Back':'Cancel';$('#wNext').textContent=wi<4?'Next':(wz.edit?'Save changes':'Create my tree');
  const op=(k,cur,pic,label,sub='',cls='')=>`<button type="button" class="op ${cls}" data-v="${k}" aria-pressed="${k===cur}">${pic}<span>${label}${sub?`<small>${sub}</small>`:''}</span></button>`;
  let h='';
  if(wi===0)h=`<label for="wName" class="lab2" style="margin-top:0">Your name</label><input class="field" id="wName" maxlength="24" placeholder="For example, Maya" value="${esc(wz.name)}" autocomplete="given-name"><p class="hint" id="wHint">${esc(ownerTitle(wz.name||'Your name'))}</p>`;
- else if(wi===1)h=`<div class="opts c2" data-k="style">${op('3d',wz.style,`<div class="pic" style="background:radial-gradient(circle at 50% 40%,#2a5a45,#0f2a20)"><svg viewBox="0 0 120 150"><defs><linearGradient id="g3d" x1="0" x2="1"><stop offset="0" stop-color="#4fb57a"/><stop offset=".55" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3322"/></linearGradient></defs><ellipse cx="60" cy="132" rx="40" ry="7" fill="#000" opacity=".35"/><path d="M60 12L96 122Q60 136 24 122Z" fill="url(#g3d)"/><path d="M60 12L96 122Q78 128 60 129Z" fill="#000" opacity=".25"/><path d="M34 100Q60 112 88 92M40 74Q62 84 82 66M48 48Q62 56 74 42" stroke="#e2ad3e" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="5" fill="#c8283c"/><circle cx="72" cy="60" r="4.5" fill="#2f63c4"/><circle cx="58" cy="108" r="5" fill="#e2ad3e"/><path d="M60 2l3 6 6 .8-4.5 4 1.2 6.2L60 16l-5.7 3 1.2-6.2-4.5-4 6-.8z" fill="#f2c35b"/><text x="104" y="24" font-size="15" font-weight="800" fill="#f2c35b" text-anchor="end" font-family="Nunito Sans,sans-serif">3D</text></svg></div>`,'3D (recommended)','Most detailed. Spin and zoom it','big')}${op('painted',wz.style,`<div class="pic"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({...wz,bg:'room'},'s1')}</svg></div>`,'Hand-painted','A flat storybook drawing','big')}</div>${WP.has3D()?'':'<p class="hint">3D needs WebGL, which this browser doesn’t offer, so the painted tree will show here.</p>'}`;
+ else if(wi===1)h=`<div class="opts c2" data-k="style">${op('3d',wz.style,`<div class="pic" style="background:radial-gradient(circle at 50% 40%,#2a5a45,#0f2a20)"><svg viewBox="0 0 120 150"><defs><linearGradient id="g3d" x1="0" x2="1"><stop offset="0" stop-color="#4fb57a"/><stop offset=".55" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3322"/></linearGradient></defs><ellipse cx="60" cy="132" rx="40" ry="7" fill="#000" opacity=".35"/><path d="M60 12L96 122Q60 136 24 122Z" fill="url(#g3d)"/><path d="M60 12L96 122Q78 128 60 129Z" fill="#000" opacity=".25"/><path d="M34 100Q60 112 88 92M40 74Q62 84 82 66M48 48Q62 56 74 42" stroke="#e2ad3e" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="5" fill="#c8283c"/><circle cx="72" cy="60" r="4.5" fill="#2f63c4"/><circle cx="58" cy="108" r="5" fill="#e2ad3e"/><path d="M60 2l3 6 6 .8-4.5 4 1.2 6.2L60 16l-5.7 3 1.2-6.2-4.5-4 6-.8z" fill="#f2c35b"/><text x="104" y="24" font-size="15" font-weight="800" fill="#f2c35b" text-anchor="end" font-family="Nunito Sans,sans-serif">3D</text></svg></div>`,'3D (recommended)','Most detailed. Spin and zoom it','big')}${op('painted',wz.style,`<div class="pic"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({...wz,bg:'window'},'s1')}</svg></div>`,'Hand-painted','A flat storybook drawing','big')}</div>${WP.has3D()?'':'<p class="hint">3D needs WebGL, which this browser doesn’t offer, so the painted tree will show here.</p>'}`;
  else if(wi===2)h=`<div class="opts c4" data-k="color">${WP.TC.map((t,i)=>op(t.k,wz.color,`<div class="pic tpv"><svg viewBox="70 150 460 600" aria-hidden="true">${WP.paintTree(t.k,wz.top||'star',{lo:1,pf:'tc'+i})}</svg></div>`,t.n)).join('')}</div>`;
  else if(wi===3){h=`<div class="opts c4" data-k="top">${WP.TOPS.map(t=>op(t.k,wz.top,`<div class="pic tpi" data-tk="${t.k}">${WP.topIcons[t.k]?`<img src="${WP.topIcons[t.k]}" alt="">`:`<svg viewBox="-60 -60 120 120">${t.svg}</svg>`}</div>`,t.n)).join('')}</div>`;
   if(WP.has3D()&&!RM)setTimeout(()=>WP.makeTopIcons(WP.TOPS.map(t=>t.k),(k,src)=>{const b=document.querySelector(`#wBody .tpi[data-tk="${k}"]`);if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${src}" alt="">`}).catch(()=>{}),50)}
@@ -211,10 +211,25 @@ async function sendWish(){const b=$('#cNext');if(b.disabled||!cur)return;b.disab
  const o={tree:cur.code,by:me.id,orn:d.orn,x,y,h3:+h3.toFixed(4),a3:+a3.toFixed(4),from:d.hide?'':d.from.trim().slice(0,30),hide:d.hide,open:d.open,text:'',seal:'',at:Date.now()};
  try{if(d.open||!cur.pub||!CS)o.text=text;else o.seal=await seal(text,cur.pub);if(!d.open&&!o.seal)o.open=true,o.text=text;
   const id=await S.add('ornaments',o);newId=id;const mine=LS.get('wp3-mine',{});mine[id]=text;LS.set('wp3-mine',mine);if(d.from.trim())LS.set('wp3-name',d.from.trim());
-  draft=null;closeAll();sfx.hang();if(mode==='3d'||me.local)renderWishes();burst(x,y);openDone(o)}
+  draft=null;closeAll();sfx.hang();if(mode==='3d'||me.local)renderWishes();burst(x,y);openDone(o,text)}
  catch(e){toast('Your wish could not be sent. Check your connection and try again.',4500)}b.disabled=false}
-function openDone(o){const nm=cur.name||'your friend';$('#doneSvg').innerHTML='<path d="M0-26V-17" stroke="#e9dcc0" stroke-width="1"/>'+WP.OM[o.orn].svg;
- $('#doneH').textContent='Your wish is on the tree.';$('#doneP').textContent=o.open?`${nm} and everyone who visits can find it on the tree.`:`It is sealed, so only ${nm} can read it.`;
+function pcMark(code,open){const d=new Date(),day=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toUpperCase(),yr=d.getFullYear();
+ const wav=[0,1,2,3].map(i=>`<path d="M112 ${36+i*11}q10-6 20 0t20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#3b332c" stroke-width="1.6" opacity=".75"/>`).join('');
+ return`<defs><path id="pcArc" d="M60 60m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>${wav}
+ <g fill="none" stroke="#3b332c"><circle cx="60" cy="60" r="48" stroke-width="1.6"/><circle cx="60" cy="60" r="30" stroke-width="1"/></g>
+ <text font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.2" fill="#3b332c"><textPath href="#pcArc" startOffset="0">WISHING PINE · TREE ${esc(code||'')} ·</textPath></text>
+ <text x="60" y="57" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="17" fill="#3b332c">${esc(day)}</text><text x="60" y="72" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5" fill="#3b332c">${yr}</text>
+ <g transform="translate(176 74) rotate(-8)"><ellipse rx="70" ry="38" fill="#8e1f2c"/><ellipse rx="64" ry="32" fill="none" stroke="#f1e6d8" stroke-width="1.2"/>
+ <text y="-14" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.8" fill="#f1e6d8">WISHING PINE</text>
+ <text y="7" text-anchor="middle" font-family="Caveat,cursive" font-size="23" font-weight="700" fill="#fbf3e6">${open?'With love':'Sealed wish'}</text>
+ <path d="M-34 14H34" stroke="#f1e6d8" stroke-width=".8"/><text y="25" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="7" font-weight="700" letter-spacing="1.4" fill="#f1e6d8">${open?'OPEN ON THE TREE':'FOR THE OWNER ONLY'}</text></g>`}
+function openDone(o,text){const nm=cur.name||'your friend';const bg=WP.BM[cur.bg]&&WP.BM[cur.bg].photo?cur.bg:'window';
+ $('#pcBg').style.backgroundImage=`url(${WP.bgURL(bg)})`;
+ $('#pcScene').innerHTML=WP.miniScene({...cur,bg},'pc');
+ const ic=WP.icons&&WP.icons[o.orn];$('#pcOrn').innerHTML=ic?`<img src="${ic}" alt="">`:`<svg viewBox="-24 -26 48 50" aria-hidden="true">${WP.OM[o.orn].svg}</svg>`;
+ $('#pcText').textContent=(text||'').trim()||'Merry Christmas!';$('#pcTo').textContent=nm;$('#pcFrom').textContent=o.hide||!o.from?'Anonymous':o.from;
+ $('#pcMark').innerHTML=pcMark(cur.code,o.open);
+ $('#doneP').textContent=o.open?`Your wish is on ${ownerTitle(cur.name)}. Everyone who visits can read it.`:`Your wish is on ${ownerTitle(cur.name)}, sealed so only ${nm} can read it.`;
  $('#doneMine').hidden=isOwner();$('#doneMine').textContent=myTree?'Open my tree':'Create my own tree';$('#doneBack').textContent='See '+ownerTitle(cur.name);openOv('doneOv')}
 $('#doneMine').onclick=()=>{closeAll();location.hash=myTree?'tree-'+myTree.code:'create'};
 
@@ -312,7 +327,7 @@ async function boot(){
   if(id){me={id,canWrite:cw!==false,local:false};S=dbStore(db)}}catch(e){}}
  try{myTree=cleanTree(await S.mine());if(myTree)myTree.owner=me.id}catch(e){myTree=null}
  $('#mineBtn').hidden=!myTree;ready=true;route()}
-$('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'room'},'h');boot();
+$('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'window'},'h');boot();
 }
 </script>
 </body>

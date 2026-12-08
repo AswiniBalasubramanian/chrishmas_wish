@@ -200,8 +200,10 @@ WP.create3D=(host,o={})=>{
   topG.traverse(m=>{if(m.isMesh)m.castShadow=true})}
 
  /* ---------- ground ---------- */
- function buildGround(bg){disposeTree(groundG);groundG=new T.Group();world.add(groundG);const out=(WP.BM[bg]||{}).out;
-  if(out){const g=new T.SphereGeometry(2.6,64,16,0,Math.PI*2,0,Math.PI/2);const m=new T.Mesh(g,std({color:0xf4f8fb,roughness:.85}));m.scale.y=.12;m.receiveShadow=true;groundG.add(m)}
+ function aoCanvas(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(20,10,4,.55)');g.addColorStop(.55,'rgba(20,10,4,.25)');g.addColorStop(1,'rgba(20,10,4,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c}
+ function buildGround(bg){disposeTree(groundG);groundG=new T.Group();world.add(groundG);const B=WP.BM[bg]||{},out=B.out;
+  if(B.photo){const sh=new T.Mesh(new T.CircleGeometry(2.6,64),new T.ShadowMaterial({opacity:.38}));sh.rotation.x=-Math.PI/2;sh.position.y=.005;sh.receiveShadow=true;groundG.add(sh);const ao=new T.Mesh(new T.CircleGeometry(1.5,48),new T.MeshBasicMaterial({map:tex(aoCanvas()),transparent:true,depthWrite:false}));ao.rotation.x=-Math.PI/2;ao.position.y=.008;groundG.add(ao)}
+  else if(out){const g=new T.SphereGeometry(2.6,64,16,0,Math.PI*2,0,Math.PI/2);const m=new T.Mesh(g,std({color:0xf4f8fb,roughness:.85}));m.scale.y=.12;m.receiveShadow=true;groundG.add(m)}
   else{const sk=new T.Mesh(new T.CylinderGeometry(2.05,2.15,.04,72),phy({color:0x9e1b2c,roughness:.85,sheen:1,sheenColor:new T.Color(0xff7d8c),sheenRoughness:.6}));sk.position.y=.02;sk.receiveShadow=true;const pa=sk.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),a=Math.atan2(z,x);if(Math.hypot(x,z)>1.9)pa.setY(i,pa.getY(i)+Math.sin(a*14)*.025)}
    const trim=new T.Mesh(new T.TorusGeometry(2.12,.1,16,120),std({color:0xf8f5ef,roughness:1}));trim.rotation.x=Math.PI/2;trim.position.y=.07;trim.receiveShadow=true;groundG.add(sk,trim)}}
 

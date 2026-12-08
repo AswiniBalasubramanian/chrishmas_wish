@@ -8,7 +8,7 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE warm, festive and cosy: Christmas Eve, friends writing to friends
    IDEA a hand-painted pine you grow yourself, where every wish is a letter tied on as an ornament
@@ -312,6 +312,53 @@ p{margin:0}
 .done .lnk{margin-top:6px}
 
 @keyframes up{from{transform:translateY(40px);opacity:0}}
+/* postcard shown after a wish is sent */
+.pcov{background:#1a120c;align-items:stretch;justify-items:stretch;overflow:auto;animation:fade .35s}
+.pcbg{position:fixed;inset:0;background:#2a1a10 center/cover no-repeat;transform:scale(1.04);animation:pcz 14s ease-out both}
+.pcbg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,6,.18),rgba(20,12,6,.05) 40%,rgba(20,12,6,.55))}
+@keyframes pcz{to{transform:scale(1)}}
+.pcx{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3;background:rgba(20,12,6,.42);color:#fff;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pcwrap{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:64px 14px max(24px,env(safe-area-inset-bottom))}
+.pcshadow{width:min(860px,100%);filter:drop-shadow(0 30px 34px rgba(18,9,3,.5)) drop-shadow(0 4px 6px rgba(18,9,3,.25));animation:pcin .9s cubic-bezier(.16,1,.3,1) both .1s}
+@keyframes pcin{from{opacity:0;transform:translateY(40px) rotate(-3deg) scale(.96)}to{opacity:1;transform:none}}
+.pcard{--r:11px;position:relative;background:#efebe3;color:#2c2622;padding:calc(var(--r) + 40px) calc(var(--r) + 40px) calc(var(--r) + 34px);display:grid;grid-template-columns:1fr 1.15fr;grid-template-areas:"head head" "addr msg";column-gap:34px;row-gap:20px;
+ -webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+ mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.pcard:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 80% at 20% 0,rgba(255,255,255,.7),transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pchead{grid-area:head;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative}
+.pctitle{font:400 clamp(40px,6.4vw,62px)/.92 'Instrument Serif',Georgia,serif;letter-spacing:-.005em;text-transform:uppercase;color:#2c2622;margin:6px 0 0}
+.pcstamps{position:relative;flex:0 0 auto;width:clamp(150px,30vw,300px);padding-left:12%}
+.pcstamp{--r:5px;background:#e3ddd2;padding:calc(var(--r) + 6px);aspect-ratio:4/3;
+ -webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+ mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.pcstamp svg{display:block;width:100%;height:100%}
+.pcmini{--r:4px;position:absolute;left:0;top:30%;width:30%;aspect-ratio:3/4.2;background:#ddd5c6;padding:calc(var(--r) + 3px);filter:drop-shadow(0 4px 6px rgba(40,25,10,.25));
+ -webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+ mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.pcminiIn{width:100%;height:100%;border:1px solid #8f8576;background:#cfc6b5;display:grid;place-items:center}
+.pcminiIn img,.pcminiIn svg{width:88%;height:auto;display:block}
+.pcmsg{grid-area:msg;align-self:start;min-width:0}
+.pcmsg p{margin:0;font:500 clamp(22px,2.6vw,27px)/44px Caveat,cursive;color:#2c2622;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(44px * 7);overflow:auto}
+.pcaddr{grid-area:addr;align-self:end;min-width:0}
+.pcline{display:flex;gap:6px;align-items:baseline;padding:12px 0 10px;border-bottom:1.5px solid #bdb4a7;font:500 16px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;color:#2c2622}
+.pcline span{color:#6c6256}.pcline b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcmark{display:block;width:min(250px,100%);height:auto;margin:22px 0 0 6px;transform:rotate(-6deg)}
+.pcnote{margin:0;color:#fff;font-weight:600;text-align:center;text-shadow:0 1px 12px rgba(0,0,0,.6);max-width:34em}
+.pcacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pcacts .btn{min-width:200px}
+.pcacts .btn.ghost{background:rgba(20,12,6,.45);color:#fff;border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none}
+@media(max-width:640px){
+ .pcard{--r:8px;grid-template-columns:1fr;grid-template-areas:"head" "msg" "addr";padding:calc(var(--r) + 24px) calc(var(--r) + 20px) calc(var(--r) + 22px);row-gap:14px}
+ .pchead{align-items:center}
+ .pctitle{font-size:clamp(26px,8vw,32px);white-space:nowrap}
+ .pcstamps{width:50%;padding-left:20%}
+ .pcmini{width:36%;top:24%}
+ .pcmsg p{font-size:22px;line-height:36px;max-height:calc(36px * 6)}
+ .pcline{font-size:15px;padding:10px 0 8px}
+ .pcmark{width:190px;margin-top:14px}
+ .pcacts{width:100%;flex-direction:column}.pcacts .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.pcbg,.pcshadow{animation:none}}
 @media(min-width:760px){.ov{align-items:center}.sheet{border-radius:26px;max-height:88vh}}
 @media(min-width:980px){
  .tv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:clamp(28px,4vw,64px);row-gap:22px}
@@ -495,14 +542,26 @@ p{margin:0}
  <button class="btn wide" type="button" data-close>See my tree</button>
 </div></div>
 
-<div class="ov" id="doneOv" hidden><div class="sheet dark done" role="dialog" aria-modal="true" aria-labelledby="doneH">
- <div class="shd"><span style="flex:1"></span><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
- <svg class="doneArt" viewBox="-24 -26 48 50" id="doneSvg" aria-hidden="true"></svg>
- <h2 id="doneH">Your wish is on the tree.</h2>
- <p id="doneP">It is hanging on the tree now.</p>
- <button class="btn wide" type="button" id="doneMine">Create my own tree</button>
- <button class="lnk" type="button" data-close id="doneBack">Back to the tree</button>
-</div></div>
+<div class="ov pcov" id="doneOv" hidden role="dialog" aria-modal="true" aria-labelledby="doneH">
+ <div class="pcbg" id="pcBg"></div>
+ <button class="x pcx" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+ <div class="pcwrap">
+  <div class="pcshadow"><article class="pcard">
+   <div class="pchead">
+    <h2 id="doneH" class="pctitle">Christmas<br>post card</h2>
+    <div class="pcstamps"><div class="pcstamp"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" id="pcScene" aria-hidden="true"></svg></div><div class="pcmini"><div class="pcminiIn" id="pcOrn"></div></div></div>
+   </div>
+   <div class="pcmsg"><p id="pcText"></p></div>
+   <div class="pcaddr">
+    <div class="pcline"><span>To:</span> <b id="pcTo"></b></div>
+    <div class="pcline"><span>From:</span> <b id="pcFrom"></b></div>
+    <svg class="pcmark" viewBox="0 0 250 120" id="pcMark" aria-hidden="true"></svg>
+   </div>
+  </article></div>
+  <p class="pcnote" id="doneP">Your wish is hanging on the tree now.</p>
+  <div class="pcacts"><button class="btn" type="button" data-close id="doneBack">See the tree</button><button class="btn ghost" type="button" id="doneMine">Create my own tree</button></div>
+ </div>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -576,13 +635,19 @@ WP.wrapDefs=pf=>WRAPS.map(w=>{let g='';if(w.p==='dots')g=`<circle cx="6" cy="6" 
 WP.giftSVG=(w,x,b,gw,gh,pf='',tag='')=>{const W=WP.WM[w]||WRAPS[0],y=b-gh,lid=Math.min(14,gh*.22);return`<ellipse cx="${x+gw/2}" cy="${b+2}" rx="${gw*.62}" ry="6" fill="#000" opacity=".32"/><rect x="${x}" y="${y}" width="${gw}" height="${gh}" rx="2" fill="url(#${pf}w-${W.k})"/><rect x="${x+gw*.64}" y="${y}" width="${gw*.36}" height="${gh}" fill="#000" opacity=".2"/><rect x="${x+gw/2-4}" y="${y}" width="8" height="${gh}" fill="${W.r}"/><rect x="${x-3}" y="${y-2}" width="${gw+6}" height="${lid}" rx="2" fill="url(#${pf}w-${W.k})"/><rect x="${x-3}" y="${y-2}" width="${gw+6}" height="${lid}" rx="2" fill="#fff" opacity=".14"/><rect x="${x+gw/2-4}" y="${y-2}" width="8" height="${lid}" fill="${W.r}"/><rect x="${x-3}" y="${y+lid-4}" width="${gw+6}" height="3" fill="#000" opacity=".18"/><path d="M${x+gw/2} ${y-2}c-10-14-24-8-14 0zM${x+gw/2} ${y-2}c10-14 24-8 14 0z" fill="${W.r}" stroke="#000" stroke-opacity=".15"/><circle cx="${x+gw/2}" cy="${y-2}" r="3.5" fill="${W.r}" stroke="#000" stroke-opacity=".2"/>${tag}`};
 
 /* backdrops, viewBox 0 0 600 860; floor line near y 742 */
-const BGS=WP.BGS=[{k:'room',n:'Cosy room',out:0},{k:'forest',n:'Snowy forest',out:1},{k:'village',n:'Little village',out:1},{k:'aurora',n:'Northern lights',out:1},{k:'velvet',n:'Red velvet',out:0}];
-WP.BM=Object.fromEntries(BGS.map(b=>[b.k,b]));
+/* photo scenes: p = where the podium or floor top sits (fraction of photo height), placed on the scene floor line y=742 */
+const PHOTOS=[{k:'window',n:'Snowy window',img:'window',p:.775,ar:977/736,tone:'#d9b48a'},{k:'emerald',n:'Emerald velvet',img:'emerald',p:.715,ar:1104/736,tone:'#1d4a35'},{k:'morning',n:'Morning light',img:'morning',p:.74,ar:1104/736,tone:'#efe2cc'},{k:'hearth',n:'Fireside',img:'hearth',p:.86,ar:981/736,tone:'#4a2e1c'},{k:'ember',n:'Red glow',img:'ember',p:.87,ar:1194/900,tone:'#3a1210'}].map(b=>({...b,out:0,photo:1}));
+const BGS=WP.BGS=PHOTOS;
+WP.BGS_ALL=[...PHOTOS,{k:'room',n:'Cosy room',out:0},{k:'forest',n:'Snowy forest',out:1},{k:'village',n:'Little village',out:1},{k:'aurora',n:'Northern lights',out:1},{k:'velvet',n:'Red velvet',out:0}];
+WP.BM=Object.fromEntries(WP.BGS_ALL.map(b=>[b.k,b]));
+WP.bgURL=(k,small)=>{const b=WP.BM[k];return b&&b.photo?`bg/${b.img}${small?'-s':''}.jpg`:''};
+WP.photoBox=k=>{const b=WP.BM[k];const H=Math.max(742/b.p,118/(1-b.p),600*b.ar,860);const W=H/b.ar;return{x:(600-W)/2,y:742-b.p*H,w:W,h:H}};
 function stars(r,n,y1){let s='';for(let i=0;i<n;i++){const x=r()*600,y=r()*y1,z=r();s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.5+z*1.3).toFixed(1)}" fill="#fff" opacity="${(.35+z*.6).toFixed(2)}"${z>.85?` class="tw" style="--d:${(r()*3).toFixed(1)}s"`:''}/>`}return s}
 function pineSil(x,b,h,c,snow){const w=h*.36;let d=`M${x} ${b-h}`;const t=5;for(let i=1;i<=t;i++){const yy=b-h+h*i/t,ww=w*i/t;d+=`L${x+ww*.55} ${yy-h*.08}L${x+ww} ${yy}`}d+=`L${x-w} ${b}`;for(let i=t;i>=1;i--){const yy=b-h+h*i/t,ww=w*i/t;d+=`L${x-ww} ${yy}L${x-ww*.55} ${yy-h*.08}`}return`<path d="${d}Z" fill="${c}"/>`+(snow?`<path d="M${x} ${b-h}l${w*.2} ${h*.2}q${-w*.2} ${-h*.04} ${-w*.4} 0z" fill="#e8f0f6" opacity=".8"/>`:'')}
 function win(x,w,t,b,r){const rr=w/2,clip=`M${x} ${b}V${t+rr}A${rr} ${rr} 0 0 1 ${x+w} ${t+rr}V${b}Z`;let c='',cx=x-6;while(cx<x+w){const bw=16+r()*24,bh=60+r()*190;c+=`<rect x="${cx|0}" y="${(b-bh)|0}" width="${bw|0}" height="${bh|0}" fill="#3d3550"/>`;for(let yy=b-bh+10;yy<b-8;yy+=15)for(let xx=cx+4;xx<cx+bw-5;xx+=8)if(r()>.55)c+=`<rect x="${xx|0}" y="${yy|0}" width="3" height="5" fill="#ffd98a" opacity="${(.6+r()*.4).toFixed(2)}"/>`;cx+=bw+3}const id='cw'+x;return`<clipPath id="${id}"><path d="${clip}"/></clipPath><path d="${clip}" fill="#e9d8bd" transform="translate(-10 -10) scale(1)" stroke="#e9d8bd" stroke-width="20"/><g clip-path="url(#${id})"><rect x="${x}" y="${t}" width="${w}" height="${b-t}" fill="url(#bgSky)"/>${stars(r,18,t+120).replace(/cx="(\d+)"/g,(m,v)=>`cx="${x+(+v%w)}"`).replace(/cy="(\d+)"/g,(m,v)=>`cy="${t+(+v)}"`)}<circle cx="${x+w*.7}" cy="${t+70}" r="16" fill="#fff6d8" opacity=".9"/>${c}<rect x="${x}" y="${b-30}" width="${w}" height="30" fill="#e7eef4" opacity=".9"/></g><path d="${clip}" fill="none" stroke="#f3e6cf" stroke-width="8"/><path d="M${x+w/2} ${t}V${b}M${x} ${t+rr+60}H${x+w}M${x} ${t+rr+170}H${x+w}M${x} ${t+rr+280}H${x+w}" stroke="#f3e6cf" stroke-width="5"/><rect x="${x-14}" y="${b}" width="${w+28}" height="14" rx="3" fill="#f1e2c7"/>`}
 function curtain(x,dir){const o=dir;let s=`<path d="M${x-62*o} -10H${x+46*o}C${x+38*o} 140 ${x+64*o} 270 ${x+8*o} 340C${x+28*o} 450 ${x+48*o} 620 ${x+44*o} 742H${x-62*o}Z" fill="url(#bgCur)"/>`;for(let i=1;i<5;i++){const fx=x-62*o+i*21*o;s+=`<path d="M${fx} -10C${fx+8*o} 160 ${fx} 300 ${x+4*o} 340C${fx-4*o} 470 ${fx} 620 ${fx+4*o} 742" stroke="#123766" stroke-width="6" fill="none" opacity=".55"/><path d="M${fx+6*o} -10C${fx+14*o} 160 ${fx+6*o} 300 ${x+8*o} 340" stroke="#5d8fd0" stroke-width="2" fill="none" opacity=".35"/>`}s+=`<g transform="translate(${x+8*o} 340)"><path d="M0 0c-22-18-34 2-14 8zM0 0c22-18 34 2 14 8z" fill="#c8283c"/><path d="M-3 4l-10 34 8-4 4 8 4-36zM3 4l10 34-8-4-4 8-4-36z" fill="#a91f31"/><circle r="6" fill="#d93348"/></g>`;return s}
-WP.bgSVG=(k,pf='')=>{const r=mkR(k.length*97+13);let s='';
+WP.bgSVG=(k,pf='',small)=>{if(WP.BM[k]&&WP.BM[k].photo){const b=WP.BM[k],q=WP.photoBox(k);return`<rect x="-400" y="-200" width="1400" height="1300" fill="${b.tone}"/><image href="${WP.bgURL(k,small)}" x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" preserveAspectRatio="none"/>`}
+ const r=mkR(k.length*97+13);let s='';
  if(k==='room'){
   s+=`<defs><linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1f3f"/><stop offset=".7" stop-color="#2c3f6e"/><stop offset="1" stop-color="#6a5a7e"/></linearGradient><linearGradient id="bgWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a14"/><stop offset="1" stop-color="#4a2c1d"/></linearGradient><linearGradient id="bgCur" x1="0" x2="1"><stop offset="0" stop-color="#1b4a86"/><stop offset=".5" stop-color="#2d66b0"/><stop offset="1" stop-color="#173f75"/></linearGradient><linearGradient id="bgFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3420"/><stop offset="1" stop-color="#2e1a10"/></linearGradient><radialGradient id="bgWarm" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffb35c" stop-opacity=".35"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient><radialGradient id="bgRug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b8283a"/><stop offset=".85" stop-color="#8e1c2c"/><stop offset=".86" stop-color="#e2ad3e"/><stop offset=".9" stop-color="#e2ad3e"/><stop offset=".91" stop-color="#7a1626"/></radialGradient></defs>`;
   s+=`<rect width="600" height="860" fill="url(#bgWall)"/>`;
@@ -689,7 +754,7 @@ WP.paintTree=(color,top,opt={})=>{
  const tp=WP.TM[top];if(tp)s+=`<g transform="translate(300 ${APEX-18}) scale(.82)">${tp.svg}</g>`;
  return cache[key]=s};
 /* a mini scene for thumbnails (viewBox 0 30 600 760) */
-WP.miniScene=(t,pf)=>`${WP.bgSVG(t.bg||'room',pf)}${WP.paintTree(t.color||'green',t.top||'star',{lo:1,pf})}`;
+WP.miniScene=(t,pf)=>`${WP.bgSVG(t.bg||'window',pf,1)}${WP.paintTree(t.color||'green',t.top||'star',{lo:1,pf})}`;
 }
 </script>
 <script>
@@ -894,8 +959,10 @@ WP.create3D=(host,o={})=>{
   topG.traverse(m=>{if(m.isMesh)m.castShadow=true})}
 
  /* ---------- ground ---------- */
- function buildGround(bg){disposeTree(groundG);groundG=new T.Group();world.add(groundG);const out=(WP.BM[bg]||{}).out;
-  if(out){const g=new T.SphereGeometry(2.6,64,16,0,Math.PI*2,0,Math.PI/2);const m=new T.Mesh(g,std({color:0xf4f8fb,roughness:.85}));m.scale.y=.12;m.receiveShadow=true;groundG.add(m)}
+ function aoCanvas(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(20,10,4,.55)');g.addColorStop(.55,'rgba(20,10,4,.25)');g.addColorStop(1,'rgba(20,10,4,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c}
+ function buildGround(bg){disposeTree(groundG);groundG=new T.Group();world.add(groundG);const B=WP.BM[bg]||{},out=B.out;
+  if(B.photo){const sh=new T.Mesh(new T.CircleGeometry(2.6,64),new T.ShadowMaterial({opacity:.38}));sh.rotation.x=-Math.PI/2;sh.position.y=.005;sh.receiveShadow=true;groundG.add(sh);const ao=new T.Mesh(new T.CircleGeometry(1.5,48),new T.MeshBasicMaterial({map:tex(aoCanvas()),transparent:true,depthWrite:false}));ao.rotation.x=-Math.PI/2;ao.position.y=.008;groundG.add(ao)}
+  else if(out){const g=new T.SphereGeometry(2.6,64,16,0,Math.PI*2,0,Math.PI/2);const m=new T.Mesh(g,std({color:0xf4f8fb,roughness:.85}));m.scale.y=.12;m.receiveShadow=true;groundG.add(m)}
   else{const sk=new T.Mesh(new T.CylinderGeometry(2.05,2.15,.04,72),phy({color:0x9e1b2c,roughness:.85,sheen:1,sheenColor:new T.Color(0xff7d8c),sheenRoughness:.6}));sk.position.y=.02;sk.receiveShadow=true;const pa=sk.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),a=Math.atan2(z,x);if(Math.hypot(x,z)>1.9)pa.setY(i,pa.getY(i)+Math.sin(a*14)*.025)}
    const trim=new T.Mesh(new T.TorusGeometry(2.12,.1,16,120),std({color:0xf8f5ef,roughness:1}));trim.rotation.x=Math.PI/2;trim.position.y=.07;trim.receiveShadow=true;groundG.add(sk,trim)}}
 
@@ -1113,7 +1180,7 @@ function apiStore(live){let id=LS.get('wp3-me',null);if(!id||!id.uid){const r=()
   watch:(kind,c,cb)=>{const f=()=>call('GET',`/api/items/${kind}?tree=${encodeURIComponent(c)}`).then(cb,()=>{});f();return listen(c,f)},
   add:async(kind,o)=>(await call('POST','/api/items/'+kind,o)).id,del:(kind,i)=>call('DELETE',`/api/items/${kind}/${i}`),
   key:()=>call('GET','/api/key'),setKey:k=>call('PUT','/api/key',k)}}
-const cleanTree=t=>t&&({name:String(t.name||'').slice(0,30),style:t.style==='painted'?'painted':'3d',color:WP.TCM[t.color]?t.color:'green',top:WP.TM[t.top]?t.top:'star',bg:WP.BM[t.bg]?t.bg:'room',code:String(t.code||'').slice(0,8),pub:typeof t.pub==='string'?t.pub.slice(0,2000):'',owner:String(t.owner||''),at:+t.at||0});
+const cleanTree=t=>t&&({name:String(t.name||'').slice(0,30),style:t.style==='painted'?'painted':'3d',color:WP.TCM[t.color]?t.color:'green',top:WP.TM[t.top]?t.top:'star',bg:WP.BM[t.bg]?t.bg:'window',code:String(t.code||'').slice(0,8),pub:typeof t.pub==='string'?t.pub.slice(0,2000):'',owner:String(t.owner||''),at:+t.at||0});
 const cleanItem=(d)=>{const x=+d.x,y=+d.y,h=+d.h3,a=+d.a3;return{id:String(d.id),by:String(d.by||''),orn:WP.OM[d.orn]?d.orn:'red',wrap:WP.WM[d.wrap]?d.wrap:'red',x:isFinite(x)?Math.min(560,Math.max(40,x)):300,y:isFinite(y)?Math.min(690,Math.max(220,y)):520,h3:isFinite(h)?Math.min(.95,Math.max(.05,h)):.5,a3:isFinite(a)?a:0,from:String(d.from||'').slice(0,30),hide:!!d.hide,open:!!d.open,text:String(d.text||'').slice(0,1000),seal:typeof d.seal==='string'?d.seal.slice(0,4000):'',at:+d.at||0}};
 const nameOf=w=>w.hide?'Anonymous':(w.from||'A friend');
 
@@ -1136,9 +1203,9 @@ $('#mineBtn').onclick=goMine;$('#openMine').onclick=goMine;
 
 /* home */
 const SAMPLE=[['red',.62,-.5],['gold',.4,.35],['bell',.75,.55],['cane',.3,-.2],['heart',.5,.9],['flake',.2,-.9],['owl',.82,-.9],['blue',.55,.05],['ginger',.25,.7],['drop',.68,-.15]];
-async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'green',top:'star',bg:'room'};
+async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'green',top:'star',bg:'window'};
  art.innerHTML=WP.miniScene(t,'h');
- if(WP.has3D()&&!RM){try{const g=await make3($('#heroT3'),{floorV:.885});if(view!=='vHome'||G3!==g)return;g.set({...t});g.setWishes(SAMPLE.map(([k,h,a],i)=>({id:'s'+i,orn:k,h3:h,a3:a,label:''})));g.setGifts(['red','green','blue','gold'].map((w,i)=>({id:'sg'+i,wrap:w,label:['Mum','Sam','Ivy','Raj'][i]})));g.start();art.innerHTML=WP.bgSVG('room','h')}catch(e){}}
+ if(WP.has3D()&&!RM){try{const g=await make3($('#heroT3'),{floorV:.885});if(view!=='vHome'||G3!==g)return;g.set({...t});g.setWishes(SAMPLE.map(([k,h,a],i)=>({id:'s'+i,orn:k,h3:h,a3:a,label:''})));g.setGifts(['red','green','blue','gold'].map((w,i)=>({id:'sg'+i,wrap:w,label:['Mum','Sam','Ivy','Raj'][i]})));g.start();art.innerHTML=WP.bgSVG('window','h')}catch(e){}}
  $('#openMine').hidden=!myTree;
  try{const list=(await S.list()).map(cleanTree).filter(t=>t&&t.code);$('#treesSec').hidden=!list.length;
   $('#trees').innerHTML=list.sort((a,b)=>(b.owner===me.id)-(a.owner===me.id)||b.at-a.at).map((t,i)=>`<a class="tcard" href="#tree-${esc(t.code)}"><div class="th"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${WP.miniScene(t,'c'+i)}</svg></div><b>${esc(ownerTitle(t.name))}</b><span>${t.owner===me.id?'Your tree':'Code '+esc(t.code)}</span></a>`).join('')}catch(e){$('#treesSec').hidden=true}}
@@ -1148,13 +1215,13 @@ $('#codeForm').onsubmit=e=>{e.preventDefault();const c=$('#codeIn').value.trim()
 let wz=null,wi=0;
 const STEPS=[{t:'Name your tree',s:"Your friends will see it as “your name's tree”."},{t:'Choose a style',s:'A hand-painted tree, or a real 3D tree you can spin.'},{t:'Pick a colour',s:'The colour of the branches.'},{t:'Add a topper',s:'What sits at the very top.'},{t:'Set the scene',s:'Where your tree stands.'}];
 function openWizard(edit){if(!me.canWrite){show('vHome');toast('You can view trees here. Ask the owner to share this page with you as an Editor to make your own.',5000);return}
- show('vCreate');wz=edit&&myTree?{...myTree}:{name:LS.get('wp3-name',''),style:WP.has3D()?'3d':'painted',color:'green',top:'star',bg:'room'};wz.edit=!!(edit&&myTree);wi=wz.edit?1:0;wStep();wPrev(true)}
+ show('vCreate');wz=edit&&myTree?{...myTree}:{name:LS.get('wp3-name',''),style:WP.has3D()?'3d':'painted',color:'green',top:'star',bg:'window'};wz.edit=!!(edit&&myTree);wi=wz.edit?1:0;wStep();wPrev(true)}
 function wStep(){const st=STEPS[wi];$('#stepN').textContent=`Step ${wi+1} of 5`;$('#wTitle').textContent=st.t;$('#wSub').textContent=st.s;$$('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=wi));
  $('#wBack').textContent=wi?'Back':'Cancel';$('#wNext').textContent=wi<4?'Next':(wz.edit?'Save changes':'Create my tree');
  const op=(k,cur,pic,label,sub='',cls='')=>`<button type="button" class="op ${cls}" data-v="${k}" aria-pressed="${k===cur}">${pic}<span>${label}${sub?`<small>${sub}</small>`:''}</span></button>`;
  let h='';
  if(wi===0)h=`<label for="wName" class="lab2" style="margin-top:0">Your name</label><input class="field" id="wName" maxlength="24" placeholder="For example, Maya" value="${esc(wz.name)}" autocomplete="given-name"><p class="hint" id="wHint">${esc(ownerTitle(wz.name||'Your name'))}</p>`;
- else if(wi===1)h=`<div class="opts c2" data-k="style">${op('3d',wz.style,`<div class="pic" style="background:radial-gradient(circle at 50% 40%,#2a5a45,#0f2a20)"><svg viewBox="0 0 120 150"><defs><linearGradient id="g3d" x1="0" x2="1"><stop offset="0" stop-color="#4fb57a"/><stop offset=".55" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3322"/></linearGradient></defs><ellipse cx="60" cy="132" rx="40" ry="7" fill="#000" opacity=".35"/><path d="M60 12L96 122Q60 136 24 122Z" fill="url(#g3d)"/><path d="M60 12L96 122Q78 128 60 129Z" fill="#000" opacity=".25"/><path d="M34 100Q60 112 88 92M40 74Q62 84 82 66M48 48Q62 56 74 42" stroke="#e2ad3e" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="5" fill="#c8283c"/><circle cx="72" cy="60" r="4.5" fill="#2f63c4"/><circle cx="58" cy="108" r="5" fill="#e2ad3e"/><path d="M60 2l3 6 6 .8-4.5 4 1.2 6.2L60 16l-5.7 3 1.2-6.2-4.5-4 6-.8z" fill="#f2c35b"/><text x="104" y="24" font-size="15" font-weight="800" fill="#f2c35b" text-anchor="end" font-family="Nunito Sans,sans-serif">3D</text></svg></div>`,'3D (recommended)','Most detailed. Spin and zoom it','big')}${op('painted',wz.style,`<div class="pic"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({...wz,bg:'room'},'s1')}</svg></div>`,'Hand-painted','A flat storybook drawing','big')}</div>${WP.has3D()?'':'<p class="hint">3D needs WebGL, which this browser doesn’t offer, so the painted tree will show here.</p>'}`;
+ else if(wi===1)h=`<div class="opts c2" data-k="style">${op('3d',wz.style,`<div class="pic" style="background:radial-gradient(circle at 50% 40%,#2a5a45,#0f2a20)"><svg viewBox="0 0 120 150"><defs><linearGradient id="g3d" x1="0" x2="1"><stop offset="0" stop-color="#4fb57a"/><stop offset=".55" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3322"/></linearGradient></defs><ellipse cx="60" cy="132" rx="40" ry="7" fill="#000" opacity=".35"/><path d="M60 12L96 122Q60 136 24 122Z" fill="url(#g3d)"/><path d="M60 12L96 122Q78 128 60 129Z" fill="#000" opacity=".25"/><path d="M34 100Q60 112 88 92M40 74Q62 84 82 66M48 48Q62 56 74 42" stroke="#e2ad3e" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="5" fill="#c8283c"/><circle cx="72" cy="60" r="4.5" fill="#2f63c4"/><circle cx="58" cy="108" r="5" fill="#e2ad3e"/><path d="M60 2l3 6 6 .8-4.5 4 1.2 6.2L60 16l-5.7 3 1.2-6.2-4.5-4 6-.8z" fill="#f2c35b"/><text x="104" y="24" font-size="15" font-weight="800" fill="#f2c35b" text-anchor="end" font-family="Nunito Sans,sans-serif">3D</text></svg></div>`,'3D (recommended)','Most detailed. Spin and zoom it','big')}${op('painted',wz.style,`<div class="pic"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({...wz,bg:'window'},'s1')}</svg></div>`,'Hand-painted','A flat storybook drawing','big')}</div>${WP.has3D()?'':'<p class="hint">3D needs WebGL, which this browser doesn’t offer, so the painted tree will show here.</p>'}`;
  else if(wi===2)h=`<div class="opts c4" data-k="color">${WP.TC.map((t,i)=>op(t.k,wz.color,`<div class="pic tpv"><svg viewBox="70 150 460 600" aria-hidden="true">${WP.paintTree(t.k,wz.top||'star',{lo:1,pf:'tc'+i})}</svg></div>`,t.n)).join('')}</div>`;
  else if(wi===3){h=`<div class="opts c4" data-k="top">${WP.TOPS.map(t=>op(t.k,wz.top,`<div class="pic tpi" data-tk="${t.k}">${WP.topIcons[t.k]?`<img src="${WP.topIcons[t.k]}" alt="">`:`<svg viewBox="-60 -60 120 120">${t.svg}</svg>`}</div>`,t.n)).join('')}</div>`;
   if(WP.has3D()&&!RM)setTimeout(()=>WP.makeTopIcons(WP.TOPS.map(t=>t.k),(k,src)=>{const b=document.querySelector(`#wBody .tpi[data-tk="${k}"]`);if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${src}" alt="">`}).catch(()=>{}),50)}
@@ -1262,10 +1329,25 @@ async function sendWish(){const b=$('#cNext');if(b.disabled||!cur)return;b.disab
  const o={tree:cur.code,by:me.id,orn:d.orn,x,y,h3:+h3.toFixed(4),a3:+a3.toFixed(4),from:d.hide?'':d.from.trim().slice(0,30),hide:d.hide,open:d.open,text:'',seal:'',at:Date.now()};
  try{if(d.open||!cur.pub||!CS)o.text=text;else o.seal=await seal(text,cur.pub);if(!d.open&&!o.seal)o.open=true,o.text=text;
   const id=await S.add('ornaments',o);newId=id;const mine=LS.get('wp3-mine',{});mine[id]=text;LS.set('wp3-mine',mine);if(d.from.trim())LS.set('wp3-name',d.from.trim());
-  draft=null;closeAll();sfx.hang();if(mode==='3d'||me.local)renderWishes();burst(x,y);openDone(o)}
+  draft=null;closeAll();sfx.hang();if(mode==='3d'||me.local)renderWishes();burst(x,y);openDone(o,text)}
  catch(e){toast('Your wish could not be sent. Check your connection and try again.',4500)}b.disabled=false}
-function openDone(o){const nm=cur.name||'your friend';$('#doneSvg').innerHTML='<path d="M0-26V-17" stroke="#e9dcc0" stroke-width="1"/>'+WP.OM[o.orn].svg;
- $('#doneH').textContent='Your wish is on the tree.';$('#doneP').textContent=o.open?`${nm} and everyone who visits can find it on the tree.`:`It is sealed, so only ${nm} can read it.`;
+function pcMark(code,open){const d=new Date(),day=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toUpperCase(),yr=d.getFullYear();
+ const wav=[0,1,2,3].map(i=>`<path d="M112 ${36+i*11}q10-6 20 0t20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#3b332c" stroke-width="1.6" opacity=".75"/>`).join('');
+ return`<defs><path id="pcArc" d="M60 60m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>${wav}
+ <g fill="none" stroke="#3b332c"><circle cx="60" cy="60" r="48" stroke-width="1.6"/><circle cx="60" cy="60" r="30" stroke-width="1"/></g>
+ <text font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.2" fill="#3b332c"><textPath href="#pcArc" startOffset="0">WISHING PINE · TREE ${esc(code||'')} ·</textPath></text>
+ <text x="60" y="57" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="17" fill="#3b332c">${esc(day)}</text><text x="60" y="72" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5" fill="#3b332c">${yr}</text>
+ <g transform="translate(176 74) rotate(-8)"><ellipse rx="70" ry="38" fill="#8e1f2c"/><ellipse rx="64" ry="32" fill="none" stroke="#f1e6d8" stroke-width="1.2"/>
+ <text y="-14" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.8" fill="#f1e6d8">WISHING PINE</text>
+ <text y="7" text-anchor="middle" font-family="Caveat,cursive" font-size="23" font-weight="700" fill="#fbf3e6">${open?'With love':'Sealed wish'}</text>
+ <path d="M-34 14H34" stroke="#f1e6d8" stroke-width=".8"/><text y="25" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="7" font-weight="700" letter-spacing="1.4" fill="#f1e6d8">${open?'OPEN ON THE TREE':'FOR THE OWNER ONLY'}</text></g>`}
+function openDone(o,text){const nm=cur.name||'your friend';const bg=WP.BM[cur.bg]&&WP.BM[cur.bg].photo?cur.bg:'window';
+ $('#pcBg').style.backgroundImage=`url(${WP.bgURL(bg)})`;
+ $('#pcScene').innerHTML=WP.miniScene({...cur,bg},'pc');
+ const ic=WP.icons&&WP.icons[o.orn];$('#pcOrn').innerHTML=ic?`<img src="${ic}" alt="">`:`<svg viewBox="-24 -26 48 50" aria-hidden="true">${WP.OM[o.orn].svg}</svg>`;
+ $('#pcText').textContent=(text||'').trim()||'Merry Christmas!';$('#pcTo').textContent=nm;$('#pcFrom').textContent=o.hide||!o.from?'Anonymous':o.from;
+ $('#pcMark').innerHTML=pcMark(cur.code,o.open);
+ $('#doneP').textContent=o.open?`Your wish is on ${ownerTitle(cur.name)}. Everyone who visits can read it.`:`Your wish is on ${ownerTitle(cur.name)}, sealed so only ${nm} can read it.`;
  $('#doneMine').hidden=isOwner();$('#doneMine').textContent=myTree?'Open my tree':'Create my own tree';$('#doneBack').textContent='See '+ownerTitle(cur.name);openOv('doneOv')}
 $('#doneMine').onclick=()=>{closeAll();location.hash=myTree?'tree-'+myTree.code:'create'};
 
@@ -1363,7 +1445,7 @@ async function boot(){
   if(id){me={id,canWrite:cw!==false,local:false};S=dbStore(db)}}catch(e){}}
  try{myTree=cleanTree(await S.mine());if(myTree)myTree.owner=me.id}catch(e){myTree=null}
  $('#mineBtn').hidden=!myTree;ready=true;route()}
-$('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'room'},'h');boot();
+$('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'window'},'h');boot();
 }
 </script>
 </body>
