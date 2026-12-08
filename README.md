@@ -24,7 +24,7 @@ Vercel runs `server.js` as one function that serves `public/` and the API. Verce
 
 1. Go to vercel.com/new, import the GitHub repository, leave Framework Preset as **Other**, and press Deploy.
 2. In the new project, open **Storage**, choose **Upstash for Redis** (Marketplace), create a free database and connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`).
-3. Open **Deployments** and Redeploy the latest one so it picks up the new variables.
+4. Visit `https://<your-project>.vercel.app/api/health`. It should say `{"ok":true,"live":false,"store":"redis"}`. If it says `"store":"temporary"`, the Redis variables are missing and wishes will not be kept.
 4. Visit `https://<your-project>.vercel.app/api/health`. It should say `{"ok":true,"live":false}`.
 
 On Vercel, open pages check for new wishes every 4 seconds instead of streaming them, since serverless functions cannot hold a connection open.
