@@ -1,0 +1,10 @@
+{
+  "name": "wishing-pine",
+  "version": "1.0.0",
+  "description": "A Christmas wish tree: make a tree, share the link, friends hang wishes and leave gifts.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}

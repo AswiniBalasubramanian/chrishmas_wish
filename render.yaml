@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: wishing-pine
+    runtime: node
+    plan: starter
+    buildCommand: "echo no build needed"
+    startCommand: node server.js
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: wishing-pine-data
+      mountPath: /var/data
+      sizeGB: 1

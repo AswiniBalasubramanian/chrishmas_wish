@@ -1,0 +1,270 @@
+<script>
+{
+/* ================= the app: routing, create flow, tree page, wishes, gifts ================= */
+const WP=window.WP,esc=WP.esc,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ART='https://claude.ai/artifact/3ephaLgs5DZZCjgH2f9u9y';let BASE=ART;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INSP=["May your home be warm, your table full and your heart light this Christmas.","Wishing you a year of small joys: good coffee, long walks and people who make you laugh.","Thank you for being you. Merry Christmas, and here's to the best year yet.","I hope every wish you whispered this year finds its way back to you.","Sending you cosy nights, twinkling lights and all the love in the world.","You make every season brighter. Have the most magical Christmas.","May the new year bring you peace, health and plenty of reasons to smile.","Here's to more laughs, more adventures and more time together next year."];
+const toast=(m,ms=3000)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),ms)};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const mkCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODECH[b%CODECH.length]).join('');
+const ownerTitle=n=>{n=String(n||'').trim();return n?(/s$/i.test(n)?n+"' tree":n+"'s tree"):'A Christmas tree'};
+
+/* ---------- sound ---------- */
+let AC=null;const actx=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function tone(f,v,d,delay=0){const c=AC;if(!c)return;const t=c.currentTime+delay,g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(c.destination);[[f,1],[f*2.76,.3],[f*5.4,.1]].forEach(([fr,a])=>{const o=c.createOscillator(),og=c.createGain();o.frequency.value=fr;og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+d+.05)})}
+const sfx={tap(){tone(1320,.05,.25)},hang(){[784,988,1175,1568].forEach((f,i)=>tone(f,.07,.9,i*.07))},soft(){tone(660,.05,.5)},gift(){[523,659,784,1047].forEach((f,i)=>tone(f,.06,.8,i*.09))}};
+/* O Christmas Tree, a traditional carol, as a music box */
+const SEQ=[[392,1],[523,.75],[523,.25],[523,1.5],[587,.5],[659,.75],[659,.25],[659,1.5],[659,.5],[587,.5],[659,.5],[698,1],[494,1],[587,1],[523,2]];
+let mus=false,musT=null;function setMusic(on){mus=on;$('#musBtn').setAttribute('aria-pressed',on);$('#musFun').setAttribute('aria-pressed',on);clearTimeout(musT);if(on){actx();let i=0;const step=()=>{const [f,d]=SEQ[i++%SEQ.length];tone(f,.045,d*.9+.6);musT=setTimeout(step,d*520+(i%SEQ.length===0?900:0))};step()}}
+$('#musBtn').onclick=()=>setMusic(!mus);$('#musFun').onclick=()=>setMusic(!mus);
+
+/* ---------- snow ---------- */
+let blizzard=false;{const c=$('#snow'),g=c.getContext('2d');let W,H,fl=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+ const mk=()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,s:.3+Math.random()*.9,w:Math.random()*6});for(let i=0;i<70;i++)fl.push(mk());
+ if(!RM){const tick=()=>{g.clearRect(0,0,W,H);const want=blizzard?320:70;while(fl.length<want)fl.push(mk());if(fl.length>want)fl.length=want;g.fillStyle='rgba(255,255,255,.8)';for(const f of fl){f.y+=f.s*(blizzard?2.4:1);f.w+=.01;f.x+=Math.sin(f.w)*.4+(blizzard?1.2:0);if(f.y>H+4){f.y=-4;f.x=Math.random()*W}if(f.x>W+4)f.x=-4;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}requestAnimationFrame(tick)};tick()}}
+$('#snowFun').onclick=()=>{blizzard=!blizzard;$('#snowFun').setAttribute('aria-pressed',blizzard);if(RM)toast('Snow is paused because reduced motion is on.')};
+$('#inspFun').onclick=async()=>{const t=INSP[Math.floor(Math.random()*INSP.length)];try{await navigator.clipboard.writeText(t);toast('Copied: '+t,5000)}catch(e){toast(t,6000)}};
+
+/* ---------- sealed letters: RSA-OAEP wraps an AES-GCM key ---------- */
+const CS=window.crypto&&crypto.subtle;const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function genKeys(){const k=await CS.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);return{pub:JSON.stringify(await CS.exportKey('jwk',k.publicKey)),priv:JSON.stringify(await CS.exportKey('jwk',k.privateKey))}}
+async function seal(text,pub){const pk=await CS.importKey('jwk',JSON.parse(pub),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);const ak=await CS.generateKey({name:'AES-GCM',length:256},true,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const c=await CS.encrypt({name:'AES-GCM',iv},ak,new TextEncoder().encode(text));const raw=await CS.exportKey('raw',ak);const k=await CS.encrypt({name:'RSA-OAEP'},pk,raw);return JSON.stringify({k:b64(k),iv:b64(iv),c:b64(c)})}
+async function unseal(s,priv){const o=JSON.parse(s);const pk=await CS.importKey('jwk',JSON.parse(priv),{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);const raw=await CS.decrypt({name:'RSA-OAEP'},pk,unb(o.k));const ak=await CS.importKey('raw',raw,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await CS.decrypt({name:'AES-GCM',iv:unb(o.iv)},ak,unb(o.c)))}
+
+/* ---------- storage: shared db when available, this browser otherwise ---------- */
+let me={id:'local',canWrite:true,local:true},S=null;
+function localStore(){const D=()=>Object.assign({trees:{},ornaments:{},gifts:{},keys:{}},LS.get('wp3',{}));const save=d=>{LS.set('wp3',d);subs.forEach(f=>f())};const subs=new Set();
+ return{mine:async()=>D().trees[me.id]||null,save:async t=>{const d=D();d.trees[me.id]=t;save(d)},find:async c=>{const d=D();const k=Object.keys(d.trees).find(k=>d.trees[k].code===c);return k?{...d.trees[k],owner:k}:null},
+  list:async()=>{const d=D();return Object.entries(d.trees).map(([k,t])=>({...t,owner:k}))},
+  watchTree:(c,cb)=>{const f=()=>{const d=D();const k=Object.keys(d.trees).find(k=>d.trees[k].code===c);cb(k?{...d.trees[k],owner:k}:null)};subs.add(f);f();return()=>subs.delete(f)},
+  watch:(kind,c,cb)=>{const f=()=>cb(Object.entries(D()[kind]).filter(([,v])=>v.tree===c).map(([id,v])=>({...v,id})));subs.add(f);f();return()=>subs.delete(f)},
+  add:async(kind,o)=>{const d=D(),id=rid();d[kind][id]=o;save(d);return id},del:async(kind,id)=>{const d=D();delete d[kind][id];save(d)},
+  key:async()=>D().keys[me.id]||null,setKey:async k=>{const d=D();d.keys[me.id]=k;LS.set('wp3',d)}}}
+function dbStore(db){const tr=db.collection('trees');
+ return{mine:async()=>{const s=await tr.doc(me.id).get();return s.exists?s.data():null},save:t=>tr.doc(me.id).set(t),
+  find:async c=>{const q=await tr.where('code','==',c).limit(1).get();return q.docs[0]?{...q.docs[0].data(),owner:q.docs[0].id}:null},
+  list:async()=>{const q=await tr.limit(60).get();return q.docs.map(d=>({...d.data(),owner:d.id}))},
+  watchTree:(c,cb)=>tr.where('code','==',c).limit(1).onSnapshot(q=>cb(q.docs[0]?{...q.docs[0].data(),owner:q.docs[0].id}:null),()=>cb(undefined)),
+  watch:(kind,c,cb)=>db.collection(kind).where('tree','==',c).onSnapshot(q=>cb(q.docs.map(d=>({...d.data(),id:d.id}))),()=>toast('Some wishes could not be loaded right now.')),
+  add:async(kind,o)=>{const id=rid();await db.collection(kind).doc(id).set(o);return id},del:(kind,id)=>db.collection(kind).doc(id).delete(),
+  key:async()=>{const s=await db.collection('data/users/'+me.id).doc('key').get();return s.exists?s.data():null},setKey:k=>db.collection('data/users/'+me.id).doc('key').set(k)}}
+
+function apiStore(){let id=LS.get('wp3-me',null);if(!id||!id.uid){const r=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');id={uid:'u_'+r().slice(0,22),token:r()+r()};LS.set('wp3-me',id)}
+ me={id:id.uid,canWrite:true,local:false,web:true};const H={'Content-Type':'application/json','X-User':id.uid,'X-Token':id.token};
+ const call=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:H,body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.error||'Request failed');return j};
+ const streams={};const listen=(code,f)=>{const k=code||'*';if(!streams[k]){const fs=new Set();let es=null;const open=()=>{es=new EventSource('/api/stream?tree='+encodeURIComponent(k));es.onmessage=()=>fs.forEach(x=>x());es.onerror=()=>{es.close();setTimeout(open,3000)}};open();streams[k]={fs,close:()=>es&&es.close()}}streams[k].fs.add(f);return()=>{streams[k].fs.delete(f);if(!streams[k].fs.size){streams[k].close();delete streams[k]}}};
+ return{mine:()=>call('GET','/api/trees/'+id.uid),save:t=>call('PUT','/api/trees/'+id.uid,t),find:c=>call('GET','/api/find?code='+encodeURIComponent(c)),list:()=>call('GET','/api/trees'),
+  watchTree:(c,cb)=>{const f=()=>call('GET','/api/find?code='+encodeURIComponent(c)).then(cb,()=>cb(undefined));f();return listen(c,f)},
+  watch:(kind,c,cb)=>{const f=()=>call('GET',`/api/items/${kind}?tree=${encodeURIComponent(c)}`).then(cb,()=>{});f();return listen(c,f)},
+  add:async(kind,o)=>(await call('POST','/api/items/'+kind,o)).id,del:(kind,i)=>call('DELETE',`/api/items/${kind}/${i}`),
+  key:()=>call('GET','/api/key'),setKey:k=>call('PUT','/api/key',k)}}
+const cleanTree=t=>t&&({name:String(t.name||'').slice(0,30),style:t.style==='painted'?'painted':'3d',color:WP.TCM[t.color]?t.color:'green',top:WP.TM[t.top]?t.top:'star',bg:WP.BM[t.bg]?t.bg:'room',code:String(t.code||'').slice(0,8),pub:typeof t.pub==='string'?t.pub.slice(0,2000):'',owner:String(t.owner||''),at:+t.at||0});
+const cleanItem=(d)=>{const x=+d.x,y=+d.y,h=+d.h3,a=+d.a3;return{id:String(d.id),by:String(d.by||''),orn:WP.OM[d.orn]?d.orn:'red',wrap:WP.WM[d.wrap]?d.wrap:'red',x:isFinite(x)?Math.min(560,Math.max(40,x)):300,y:isFinite(y)?Math.min(690,Math.max(220,y)):520,h3:isFinite(h)?Math.min(.95,Math.max(.05,h)):.5,a3:isFinite(a)?a:0,from:String(d.from||'').slice(0,30),hide:!!d.hide,open:!!d.open,text:String(d.text||'').slice(0,1000),seal:typeof d.seal==='string'?d.seal.slice(0,4000):'',at:+d.at||0}};
+const nameOf=w=>w.hide?'Anonymous':(w.from||'A friend');
+
+/* ---------- 3D instance (one at a time) ---------- */
+let G3=null;const kill3=()=>{if(G3){G3.dispose();G3=null}};
+async function make3(host,opts){kill3();if(!WP.has3D())throw new Error('no webgl');await WP.load3D();kill3();G3=WP.create3D(host,opts);return G3}
+
+/* ---------- views ---------- */
+let view='',cur=null,wishes=[],gifts=[],unsub=[],myTree=null,priv=null,newId=null,ready=false;
+const stopWatch=()=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[]};
+function show(v){['vHome','vCreate','vTree'].forEach(id=>$('#'+id).hidden=id!==v);view=v;scrollTo(0,0)}
+async function route(){const h=location.hash.slice(1);stopWatch();kill3();closeAll();place(null);
+ if(h==='create'||h==='edit')return openWizard(h==='edit');
+ const m=/^tree-([A-Z0-9]{4,8})$/i.exec(h);if(m)return openTree(m[1].toUpperCase());
+ openHome()}
+addEventListener('hashchange',route);
+$('#home').onclick=e=>{e.preventDefault();if(location.hash){history.replaceState(null,'',location.pathname+location.search);}route()};
+const goMine=()=>{if(myTree)location.hash='tree-'+myTree.code;else location.hash='create'};
+$('#mineBtn').onclick=goMine;$('#openMine').onclick=goMine;
+
+/* home */
+const SAMPLE=[['red',.62,-.5],['gold',.4,.35],['bell',.75,.55],['cane',.3,-.2],['heart',.5,.9],['flake',.2,-.9],['owl',.82,-.9],['blue',.55,.05],['ginger',.25,.7],['drop',.68,-.15]];
+async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'green',top:'star',bg:'room'};
+ art.innerHTML=WP.miniScene(t,'h');
+ if(WP.has3D()&&!RM){try{const g=await make3($('#heroT3'),{floorV:.885});if(view!=='vHome'||G3!==g)return;g.set({...t});g.setWishes(SAMPLE.map(([k,h,a],i)=>({id:'s'+i,orn:k,h3:h,a3:a,label:''})));g.setGifts(['red','green','blue','gold'].map((w,i)=>({id:'sg'+i,wrap:w,label:['Mum','Sam','Ivy','Raj'][i]})));g.start();art.innerHTML=WP.bgSVG('room','h')}catch(e){}}
+ $('#openMine').hidden=!myTree;
+ try{const list=(await S.list()).map(cleanTree).filter(t=>t&&t.code);$('#treesSec').hidden=!list.length;
+  $('#trees').innerHTML=list.sort((a,b)=>(b.owner===me.id)-(a.owner===me.id)||b.at-a.at).map((t,i)=>`<a class="tcard" href="#tree-${esc(t.code)}"><div class="th"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${WP.miniScene(t,'c'+i)}</svg></div><b>${esc(ownerTitle(t.name))}</b><span>${t.owner===me.id?'Your tree':'Code '+esc(t.code)}</span></a>`).join('')}catch(e){$('#treesSec').hidden=true}}
+$('#codeForm').onsubmit=e=>{e.preventDefault();const c=$('#codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Tree codes have 6 letters and numbers.');return}location.hash='tree-'+c};
+
+/* ---------- create flow ---------- */
+let wz=null,wi=0;
+const STEPS=[{t:'Name your tree',s:"Your friends will see it as “your name's tree”."},{t:'Choose a style',s:'A hand-painted tree, or a real 3D tree you can spin.'},{t:'Pick a colour',s:'The colour of the branches.'},{t:'Add a topper',s:'What sits at the very top.'},{t:'Set the scene',s:'Where your tree stands.'}];
+function openWizard(edit){if(!me.canWrite){show('vHome');toast('You can view trees here. Ask the owner to share this page with you as an Editor to make your own.',5000);return}
+ show('vCreate');wz=edit&&myTree?{...myTree}:{name:LS.get('wp3-name',''),style:WP.has3D()?'3d':'painted',color:'green',top:'star',bg:'room'};wz.edit=!!(edit&&myTree);wi=wz.edit?1:0;wStep();wPrev(true)}
+function wStep(){const st=STEPS[wi];$('#stepN').textContent=`Step ${wi+1} of 5`;$('#wTitle').textContent=st.t;$('#wSub').textContent=st.s;$$('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=wi));
+ $('#wBack').textContent=wi?'Back':'Cancel';$('#wNext').textContent=wi<4?'Next':(wz.edit?'Save changes':'Create my tree');
+ const op=(k,cur,pic,label,sub='',cls='')=>`<button type="button" class="op ${cls}" data-v="${k}" aria-pressed="${k===cur}">${pic}<span>${label}${sub?`<small>${sub}</small>`:''}</span></button>`;
+ let h='';
+ if(wi===0)h=`<label for="wName" class="lab2" style="margin-top:0">Your name</label><input class="field" id="wName" maxlength="24" placeholder="For example, Maya" value="${esc(wz.name)}" autocomplete="given-name"><p class="hint" id="wHint">${esc(ownerTitle(wz.name||'Your name'))}</p>`;
+ else if(wi===1)h=`<div class="opts c2" data-k="style">${op('3d',wz.style,`<div class="pic" style="background:radial-gradient(circle at 50% 40%,#2a5a45,#0f2a20)"><svg viewBox="0 0 120 150"><defs><linearGradient id="g3d" x1="0" x2="1"><stop offset="0" stop-color="#4fb57a"/><stop offset=".55" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3322"/></linearGradient></defs><ellipse cx="60" cy="132" rx="40" ry="7" fill="#000" opacity=".35"/><path d="M60 12L96 122Q60 136 24 122Z" fill="url(#g3d)"/><path d="M60 12L96 122Q78 128 60 129Z" fill="#000" opacity=".25"/><path d="M34 100Q60 112 88 92M40 74Q62 84 82 66M48 48Q62 56 74 42" stroke="#e2ad3e" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="5" fill="#c8283c"/><circle cx="72" cy="60" r="4.5" fill="#2f63c4"/><circle cx="58" cy="108" r="5" fill="#e2ad3e"/><path d="M60 2l3 6 6 .8-4.5 4 1.2 6.2L60 16l-5.7 3 1.2-6.2-4.5-4 6-.8z" fill="#f2c35b"/><text x="104" y="24" font-size="15" font-weight="800" fill="#f2c35b" text-anchor="end" font-family="Nunito Sans,sans-serif">3D</text></svg></div>`,'3D (recommended)','Most detailed. Spin and zoom it','big')}${op('painted',wz.style,`<div class="pic"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({...wz,bg:'room'},'s1')}</svg></div>`,'Hand-painted','A flat storybook drawing','big')}</div>${WP.has3D()?'':'<p class="hint">3D needs WebGL, which this browser doesn’t offer, so the painted tree will show here.</p>'}`;
+ else if(wi===2)h=`<div class="opts c4" data-k="color">${WP.TC.map(t=>op(t.k,wz.color,`<i class="sw" style="background:radial-gradient(circle at 35% 30%,${t.c[3]},${t.c[2]} 35%,${t.c[1]} 70%,${t.c[0]})"></i>`,t.n)).join('')}</div>`;
+ else if(wi===3)h=`<div class="opts c4" data-k="top">${WP.TOPS.map(t=>op(t.k,wz.top,`<div class="pic" style="background:rgba(0,0,0,.18)"><svg viewBox="-60 -60 120 120">${t.svg}</svg></div>`,t.n)).join('')}</div>`;
+ else h=`<div class="opts c4" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))" data-k="bg">${WP.BGS.map(b=>op(b.k,wz.bg,`<div class="pic" style="aspect-ratio:3/4"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.bgSVG(b.k,'w'+b.k)}</svg></div>`,b.n)).join('')}</div>`;
+ $('#wBody').innerHTML=h;
+ if(wi===0){const i=$('#wName');i.oninput=()=>{wz.name=i.value;$('#wHint').textContent=ownerTitle(i.value||'Your name');$('#wNm').textContent=ownerTitle(i.value)};i.onkeydown=e=>{if(e.key==='Enter')$('#wNext').click()};if(matchMedia('(min-width:760px)').matches)i.focus()}
+ const box=$('#wBody .opts');if(box)box.onclick=e=>{const b=e.target.closest('.op');if(!b)return;const k=box.dataset.k;wz[k]=b.dataset.v;$$('#wBody .op').forEach(x=>x.setAttribute('aria-pressed',x===b));sfx.tap();wPrev(k==='style')}}
+let wP3=null;
+async function wPrev(styleChanged){$('#wNm').textContent=ownerTitle(wz.name);const svg=$('#wSvg'),host=$('#wT3');
+ if(wz.style==='3d'&&WP.has3D()){svg.innerHTML=WP.bgSVG(wz.bg,'p')+(G3&&wP3===G3&&!styleChanged?'':`<g id="wPh" opacity=".5">${WP.paintTree(wz.color,wz.top,{lo:1,pf:'q'})}</g>`);host.hidden=false;
+  if(!G3||styleChanged||!wP3){try{const g=await make3(host,{floorV:.885});if(view!=='vCreate'||G3!==g)return;wP3=g;wP3.start()}catch(e){wz.style='painted';host.hidden=true;return wPrev()}}
+  if(G3===wP3){wP3.set({color:wz.color,top:wz.top,bg:wz.bg});const ph=$('#wPh');if(ph)ph.remove()}}
+ else{host.hidden=true;kill3();wP3=null;svg.innerHTML=WP.bgSVG(wz.bg,'p')+WP.paintTree(wz.color,wz.top,{pf:'p'})}}
+$('#wBack').onclick=()=>{if(wi){wi--;wStep()}else history.length>1?history.back():(location.hash='')};
+$('#wNext').onclick=async()=>{actx();if(wi===0&&!String(wz.name).trim()){toast('Add your name so friends know whose tree it is.');$('#wName').focus();return}
+ if(wi<4){wi++;wStep();return}
+ const b=$('#wNext');b.disabled=true;b.textContent='Planting your tree…';
+ try{let pub=wz.edit?myTree.pub:'';if(!pub&&CS){const k=await genKeys();pub=k.pub;await S.setKey({priv:k.priv});priv=k.priv}
+  const t={name:String(wz.name).trim().slice(0,24),style:wz.style,color:wz.color,top:wz.top,bg:wz.bg,code:wz.edit?myTree.code:mkCode(),pub,at:Date.now()};
+  await S.save(t);LS.set('wp3-name',t.name);myTree=cleanTree({...t,owner:me.id});$('#mineBtn').hidden=false;sfx.hang();
+  const wasEdit=wz.edit;location.hash='tree-'+t.code;if(!wasEdit)setTimeout(openReady,500);else toast('Your tree is updated.')}
+ catch(e){toast('Your tree could not be saved. Check that you can edit this page and try again.',5000)}
+ b.disabled=false;b.textContent=wz.edit?'Save changes':'Create my tree'};
+
+/* ---------- tree page ---------- */
+const isOwner=()=>cur&&cur.owner===me.id;
+function openTree(code){show('vTree');cur=null;wishes=[];gifts=[];$('#tName').textContent='Opening the tree…';$('#tCount').hidden=true;$('#scene').innerHTML='';$('#front').innerHTML='';$('#gifts').innerHTML='';$('#acts').hidden=true;$('#ownerActs').hidden=true;$('#tNote').textContent='';
+ let first=true;
+ unsub.push(S.watchTree(code,t=>{if(t===undefined){$('#tName').textContent='This tree could not be loaded';return}
+  if(!t){$('#tName').textContent='We couldn’t find that tree';$('#tNote').innerHTML='Check the code, or <a href="#create">make your own tree</a>.';return}
+  const prev=cur;cur=cleanTree(t);if(first||!prev||prev.style!==cur.style||prev.color!==cur.color||prev.top!==cur.top||prev.bg!==cur.bg)drawTree(first);first=false;renderHead()}));
+ unsub.push(S.watch('ornaments',code,l=>{wishes=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderWishes();renderHead()}));
+ unsub.push(S.watch('gifts',code,l=>{gifts=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderGifts()}))}
+function renderHead(){if(!cur)return;$('#tName').textContent=ownerTitle(cur.name);const n=wishes.length;$('#tCount').hidden=false;$('#tCount span').textContent=n?`${n} ${n===1?'wish':'wishes'} on the tree`:'No wishes yet. Be the first!';
+ $('#acts').hidden=false;$('#ownerActs').hidden=!isOwner();$('#gTitle').textContent=`Gifts under ${cur.name||'the'}${cur.name?(/s$/i.test(cur.name)?"'":"'s"):''} tree`;
+ $('#tNote').textContent=!me.canWrite?'You can read this tree. To hang a wish, ask its owner to share the page with you as an Editor.':me.local?'Preview mode: this tree is saved in this browser only.':'';
+ document.title=ownerTitle(cur.name)+' · Wishing Pine'}
+let mode='2d';
+async function drawTree(first){const sc=$('#scene');const want3=cur.style==='3d'&&WP.has3D();
+ sc.innerHTML=`<g id="bgL">${WP.bgSVG(cur.bg,'t')}</g><g id="tL"></g><g id="wl"></g><g id="pl"></g><g id="fx"></g>`;$('#front').innerHTML=`<defs>${WP.wrapDefs('g')}</defs><g id="gl"></g>`;
+ if(want3){mode='3d';$('#t3').hidden=false;$('#load3').hidden=!!G3;$('#tL').innerHTML=G3?'':WP.paintTree(cur.color,cur.top,{lo:1,pf:'t'});$('#tL').style.opacity=.35;
+  try{if(!G3)await make3($('#t3'),{interactive:true,floorV:.863,onTap:(k,id)=>k==='wish'?openRead(id):openGift(id)});if(view!=='vTree')return kill3();G3.set(cur);G3.start();$('#tL').innerHTML='';$('#load3').hidden=true}
+  catch(e){$('#load3').hidden=true;$('#t3').hidden=true;mode='2d';toast('The 3D tree could not load here, so you’re seeing the painted one.');$('#tL').style.opacity=1;$('#tL').innerHTML=WP.paintTree(cur.color,cur.top,{pf:'t'})}}
+ else{kill3();mode='2d';$('#t3').hidden=true;$('#load3').hidden=true;$('#tL').style.opacity=1;$('#tL').innerHTML=WP.paintTree(cur.color,cur.top,{pf:'t'})}
+ renderWishes();renderGifts()}
+function renderWishes(){if(!cur)return;
+ if(mode==='3d'&&G3){G3.setWishes(wishes.map(w=>({id:w.id,orn:w.orn,h3:w.h3,a3:w.a3,label:nameOf(w)})),newId);newId=null;$('#wl')&&($('#wl').innerHTML='');return}
+ const wl=$('#wl');if(!wl)return;
+ wl.innerHTML=wishes.map((w,i)=>`<g class="it${w.id===newId?' new':''}" data-id="${esc(w.id)}" tabindex="0" role="button" aria-label="${esc('Wish from '+nameOf(w))}" transform="translate(${w.x} ${w.y})"><g class="dp"><g class="swy" style="animation-delay:${(-i*.7)%5}s"><path d="M0-44V-26" stroke="#e9dcc0" stroke-width="1.3" opacity=".8"/><g transform="translate(0 -4) scale(1.4)">${WP.OM[w.orn].svg}</g></g></g><text class="lab" y="50">${esc(nameOf(w).slice(0,14))}</text><circle class="hit" r="30"/></g>`).join('');newId=null}
+$('#scene').addEventListener('click',e=>{const it=e.target.closest('.it');if(it&&!placing)openRead(it.dataset.id)});
+$('#scene').addEventListener('keydown',e=>{const it=e.target.closest('.it');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRead(it.dataset.id)}});
+const SL=[[-160,818,74,54],[150,822,66,60],[-62,842,60,44],[66,846,80,40],[-232,846,54,64],[232,842,58,50],[-108,778,48,40],[118,782,52,42],[0,800,56,46]];
+const xmas=()=>{const n=new Date();let y=n.getFullYear();const c=new Date(y,11,25);if(n>new Date(y,11,26))return{open:true,days:0};const d=Math.ceil((c-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return{open:d<=0,days:Math.max(0,d)}};
+function renderGifts(){if(!cur)return;const X=xmas();
+ $('#days').innerHTML=X.open?'<b>Merry Christmas!</b><span>The gifts are open. Tap one to read it.</span>':`<b>${X.days}</b><span>${X.days===1?'day':'days'} until the gifts open on Christmas Day</span>`;
+ $('#gifts').innerHTML=gifts.length?gifts.map(g=>`<button type="button" class="gc" data-id="${esc(g.id)}"><svg viewBox="-6 -24 92 104" aria-hidden="true"><defs>${WP.wrapDefs('c'+esc(g.id))}</defs>${WP.giftSVG(g.wrap,8,76,64,50,'c'+esc(g.id))}</svg>${esc(nameOf(g))}<small>${X.open?'Tap to open':'Opens on Christmas'}</small></button>`).join(''):`<div class="empty" style="grid-column:1/-1">No gifts yet. Leave one with a note inside.</div>`;
+ if(mode==='3d'&&G3){G3.setGifts(gifts.map((g,i)=>({id:g.id,wrap:g.wrap,label:nameOf(g),n:i})));return}
+ const gl=$('#gl');if(!gl)return;const order=gifts.slice(0,SL.length).map((g,i)=>({g,s:SL[i]})).sort((a,b)=>a.s[1]-b.s[1]);
+ gl.innerHTML=order.map(({g,s})=>`<g style="pointer-events:auto;cursor:pointer" data-id="${esc(g.id)}">${WP.giftSVG(g.wrap,300+s[0]-s[2]/2,s[1],s[2],s[3],'g')}</g>`).join('')}
+$('#gifts').onclick=e=>{const b=e.target.closest('.gc');if(b)openGift(b.dataset.id)};
+$('#front').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&!placing)openGift(b.dataset.id)});
+
+/* ---------- sheets ---------- */
+function openOv(id){$$('.ov').forEach(o=>{if(o.id!==id)o.hidden=true});const o=$('#'+id);o.hidden=false;const f=o.querySelector('textarea,input:not([readonly]),[data-close]');setTimeout(()=>f&&matchMedia('(min-width:760px)').matches&&f.focus(),60)}
+function closeAll(){$$('.ov').forEach(o=>o.hidden=true)}
+$$('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.hidden=true})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();if(placing)place(null)}});
+
+/* compose a wish */
+let draft=null,inspI=Math.floor(Math.random()*INSP.length);
+const dear=()=>`Dear ${cur&&cur.name?cur.name:'friend'},`;
+function openCompose(){if(!cur)return;if(!me.canWrite){toast('To hang a wish, ask the tree’s owner to share this page with you as an Editor.',5000);return}
+ draft=draft&&draft.tree===cur.code?draft:{tree:cur.code,text:'',from:LS.get('wp3-name',''),hide:false,open:true,orn:'red'};
+ $('#cDear').textContent=dear();$('#cText').value=draft.text;$('#cFrom').value=draft.from;$('#cHide').checked=draft.hide;$('#cOpen').checked=draft.open;cStep(1);upd();hints();openOv('compose')}
+function cStep(n){$('#cStep1').hidden=n!==1;$('#cStep2').hidden=n!==2;$('#cBack').hidden=n===1;$$('#compose .steps i').forEach((e,i)=>e.classList.toggle('on',i<n));$('#cTitle').textContent=n===1?'Leave a wish':'Choose an ornament';if(n===2)renderOrns()}
+function upd(){const v=$('#cText').value;$('#cCount').textContent=v.length+'/1000';$('#cNext').disabled=!v.trim()}
+function hints(){const o=cur&&cur.name||'the owner';$('#openHint').textContent=$('#cOpen').checked?'Everyone who opens this tree can read it.':`Sealed: only ${o} can read it.`;$('#hideHint').textContent=$('#cHide').checked?'Your ornament will say Anonymous.':'Your name shows under your ornament.'}
+$('#cText').oninput=()=>{draft.text=$('#cText').value;upd()};$('#cFrom').oninput=()=>{draft.from=$('#cFrom').value};
+$('#cHide').onchange=()=>{draft.hide=$('#cHide').checked;hints()};$('#cOpen').onchange=()=>{draft.open=$('#cOpen').checked;hints()};
+$('#inspBtn').onclick=()=>{inspI=(inspI+1)%INSP.length;$('#cText').value=draft.text=INSP[inspI];upd();sfx.tap()};
+$('#cNext').onclick=()=>{if(!draft.from.trim()&&!draft.hide){toast('Add your name, or turn on Hide my name.');$('#cFrom').focus();return}cStep(2)};$('#cBack').onclick=()=>cStep(1);
+function renderOrns(){$('#orns').innerHTML=WP.ORN.map(o=>`<button type="button" class="orn" data-k="${o.k}" aria-pressed="${o.k===draft.orn}"><svg viewBox="-24 -24 48 48" aria-hidden="true">${o.svg}</svg>${o.n}</button>`).join('');prevO()}
+function prevO(){const o=WP.OM[draft.orn];$('#cPrevSvg').innerHTML=o.svg;$('#cPrevName').textContent=o.n}
+$('#orns').onclick=e=>{const b=e.target.closest('.orn');if(!b)return;draft.orn=b.dataset.k;$$('#orns .orn').forEach(x=>x.setAttribute('aria-pressed',x===b));prevO();sfx.tap()};
+$('#cPlace').onclick=()=>{closeAll();place(draft.orn)};
+$('#wishBtn').onclick=()=>{actx();openCompose()};
+
+/* place on the tree */
+let placing=false,pend=null;
+function freeSpot(){for(let i=0;i<150;i++){const x=70+Math.random()*460,y=260+Math.random()*420;if(!WP.inTree(x,y))continue;if(wishes.every(w=>Math.hypot(w.x-x,w.y-y)>(i<100?64:40)))return[x|0,y|0]}return[300,560]}
+function place(k){placing=!!k;$('#placeBar').hidden=!k;$('#stage').classList.toggle('placing',!!k);$('#acts').style.visibility=k?'hidden':'';
+ if(mode==='3d'&&G3){G3.place(k,k?(draft.hide?'Anonymous':draft.from.trim()):null);$('#placeTxt').textContent='Drag your ornament onto the tree. Spin it to reach the back.';if(k){sfx.tap();$('#stage').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}return}
+ const pl=$('#pl');if(!pl)return;if(!k){pl.innerHTML='';pend=null;return}
+ const [x,y]=freeSpot();pend={x,y};$('#placeTxt').textContent='Drag your ornament to a spot on the tree.';drawPend();sfx.tap();$('#stage').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
+function drawPend(){const ok=WP.inTree(pend.x,pend.y);$('#pl').innerHTML=`<g class="pend${ok?'':' out'}" transform="translate(${pend.x} ${pend.y})"><circle class="ring" r="36"/><g transform="translate(0 -4) scale(1.25)">${WP.OM[draft.orn].svg}</g><text class="lab" y="50">${esc(draft.hide?'Anonymous':draft.from.trim()||'You')}</text><circle class="hit" r="44"/></g>`;$('#pHang').disabled=!ok}
+{let drag=false;const sc=$('#scene');const pt=e=>{const p=sc.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sc.getScreenCTM().inverse())};
+ sc.addEventListener('pointerdown',e=>{if(!placing||mode==='3d'||!pend)return;const p=pt(e);if(Math.hypot(p.x-pend.x,p.y-pend.y)<80||WP.inTree(p.x,p.y)){drag=true;sc.setPointerCapture(e.pointerId);pend={x:p.x|0,y:p.y|0};drawPend()}});
+ sc.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);pend={x:Math.max(40,Math.min(560,p.x|0)),y:Math.max(220,Math.min(700,p.y|0))};drawPend()});
+ const end=()=>{drag=false};sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end)}
+$('#pCancel').onclick=()=>place(null);
+$('#pHang').onclick=async()=>{let x,y,h3,a3;
+ if(mode==='3d'&&G3){const p=G3.placed();if(!p)return;h3=p.h3;a3=p.a3;[x,y]=WP.to2D(h3,a3)}else{if(!pend||!WP.inTree(pend.x,pend.y))return;x=pend.x;y=pend.y;[h3,a3]=WP.to3D(x,y)}
+ const b=$('#pHang');b.disabled=true;const d=draft;const text=d.text.trim().slice(0,1000);
+ const o={tree:cur.code,by:me.id,orn:d.orn,x,y,h3:+h3.toFixed(4),a3:+a3.toFixed(4),from:d.hide?'':d.from.trim().slice(0,30),hide:d.hide,open:d.open,text:'',seal:'',at:Date.now()};
+ try{if(d.open||!cur.pub||!CS)o.text=text;else o.seal=await seal(text,cur.pub);
+  if(!d.open&&!o.seal)o.open=true,o.text=text;
+  const id=await S.add('ornaments',o);newId=id;const mine=LS.get('wp3-mine',{});mine[id]=text;LS.set('wp3-mine',mine);if(d.from.trim())LS.set('wp3-name',d.from.trim());
+  draft=null;place(null);sfx.hang();burst(x,y);toast(d.open?'Your wish is on the tree!':'Your sealed wish is on the tree. Only '+(cur.name||'the owner')+' can read it.',3800);
+  if(mode==='3d'||me.local)renderWishes()}
+ catch(e){toast('Your wish could not be hung. Check your connection and try again.',4500)}b.disabled=false};
+function burst(x,y){const fx=$('#fx');if(!fx||mode==='3d')return;let s='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;s+=`<circle class="spark" cx="${(x+Math.cos(a)*36).toFixed(1)}" cy="${(y+Math.sin(a)*36).toFixed(1)}" r="${3+i%3}" fill="${i%2?'#f2c35b':'#fff'}" style="animation-delay:${i*.02}s"/>`}fx.innerHTML=s;setTimeout(()=>fx.innerHTML='',1200)}
+
+/* read a wish or gift */
+let reading=null;
+async function letterBody(w){const mine=LS.get('wp3-mine',{});if(w.open)return{text:w.text};if(isOwner()){if(!w.seal)return{text:w.text||''};try{if(!priv){const k=await S.key();priv=k&&k.priv}if(!priv)throw 0;return{text:await unseal(w.seal,priv)}}catch(e){return{err:'This letter is sealed with a key this browser does not have.'}}}
+ if(mine[w.id]!=null)return{text:mine[w.id],note:'Only you and '+(cur.name||'the owner')+' can read this.'};return{sealed:true}}
+async function openRead(id,kind='wish'){const list=kind==='wish'?wishes:gifts;const w=list.find(x=>x.id===id);if(!w)return;reading={w,kind};sfx.tap();
+ $('#rKind').textContent=kind==='wish'?`A wish from ${nameOf(w)}`:`A gift from ${nameOf(w)}`;$('#rDear').textContent=dear();const b=$('#rBody');b.className='body';b.textContent='Opening the letter…';$('#rFrom').textContent='From, '+nameOf(w);
+ $('#rMeta').textContent=(w.at?new Date(w.at).toLocaleDateString(undefined,{day:'numeric',month:'long'})+'. ':'')+(w.open?'Anyone on this tree can read it.':'Sealed for '+(cur.name||'the owner')+'.');
+ $('#rDel').hidden=!(isOwner()||w.by===me.id);openOv('reader');
+ const r=await letterBody(w);if(reading.w!==w)return;
+ if(r.sealed){b.className='sealed';b.innerHTML='<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="18" width="56" height="40" rx="4" fill="#fbf7ee" stroke="#c9b893" stroke-width="2"/><path d="M8 20L36 42L64 20" stroke="#c9b893" stroke-width="2" fill="none"/><circle cx="36" cy="40" r="9" fill="#d0364a"/><path d="M32 40h8" stroke="#fff" stroke-width="2"/></svg>';const s=document.createElement('span');s.textContent=`This letter is sealed. Only ${cur.name||'the owner'} can read it.`;b.append(s)}
+ else if(r.err){b.className='sealed';b.textContent=r.err}else{b.textContent=r.text;if(r.note)$('#rMeta').textContent=r.note}}
+function openGift(id){const g=gifts.find(x=>x.id===id);if(!g)return;const X=xmas();
+ if(!X.open){reading={w:g,kind:'gift'};$('#rKind').textContent=`A gift from ${nameOf(g)}`;$('#rDear').textContent=dear();const b=$('#rBody');b.className='sealed';b.innerHTML=`<svg viewBox="-6 -24 92 104" aria-hidden="true"><defs>${WP.wrapDefs('r')}</defs>${WP.giftSVG(g.wrap,8,76,64,50,'r')}</svg>`;const s=document.createElement('span');s.textContent=`No peeking! This gift opens on Christmas Day, in ${X.days} ${X.days===1?'day':'days'}.`;b.append(s);$('#rFrom').textContent='From, '+nameOf(g);$('#rMeta').textContent='';$('#rDel').hidden=!(isOwner()||g.by===me.id);openOv('reader');sfx.gift();return}
+ openRead(id,'gift')}
+$('#rDel').onclick=async()=>{const {w,kind}=reading;closeAll();try{await S.del(kind==='wish'?'ornaments':'gifts',w.id);sfx.soft();toast(kind==='wish'?'The wish was taken down.':'The gift was removed.')}catch(e){toast('It could not be removed. Try again later.')}};
+
+/* leave a gift */
+let gd=null;
+function openGiftSheet(){if(!cur)return;if(!me.canWrite){toast('To leave a gift, ask the tree’s owner to share this page with you as an Editor.',5000);return}
+ gd={wrap:'red',text:'',from:LS.get('wp3-name',''),hide:false,open:false};$('#gDear').textContent=dear();$('#gText').value='';$('#gFrom').value=gd.from;$('#gHide').checked=false;$('#gOpen').checked=false;
+ $('#gOpenHint').textContent=`Off: only ${cur.name||'the owner'} can read it on Christmas.`;renderWraps();$('#gSave').disabled=true;openOv('giftSheet')}
+function renderWraps(){$('#wraps').innerHTML=WP.WRAPS.map(w=>`<button type="button" class="orn" data-k="${w.k}" aria-pressed="${w.k===gd.wrap}" aria-label="${w.n}"><svg viewBox="-6 -24 92 104" aria-hidden="true"><defs>${WP.wrapDefs('s'+w.k)}</defs>${WP.giftSVG(w.k,8,76,64,50,'s'+w.k)}</svg>${w.n.split(' ')[0]}</button>`).join('')}
+$('#wraps').onclick=e=>{const b=e.target.closest('.orn');if(!b)return;gd.wrap=b.dataset.k;$$('#wraps .orn').forEach(x=>x.setAttribute('aria-pressed',x===b));sfx.tap()};
+$('#gText').oninput=()=>{gd.text=$('#gText').value;$('#gSave').disabled=!gd.text.trim()};$('#gFrom').oninput=()=>gd.from=$('#gFrom').value;$('#gHide').onchange=()=>gd.hide=$('#gHide').checked;
+$('#gOpen').onchange=()=>{gd.open=$('#gOpen').checked;$('#gOpenHint').textContent=gd.open?'After Christmas, anyone on this tree can read it.':`Off: only ${cur.name||'the owner'} can read it on Christmas.`};
+$('#gSave').onclick=async()=>{if(!gd.from.trim()&&!gd.hide){toast('Add your name, or turn on Hide my name.');return}const b=$('#gSave');b.disabled=true;const text=gd.text.trim().slice(0,600);
+ const o={tree:cur.code,by:me.id,wrap:gd.wrap,from:gd.hide?'':gd.from.trim().slice(0,30),hide:gd.hide,open:gd.open,text:'',seal:'',at:Date.now()};
+ try{if(gd.open||!cur.pub||!CS)o.text=text,o.open=true;else o.seal=await seal(text,cur.pub);const id=await S.add('gifts',o);const mine=LS.get('wp3-mine',{});mine[id]=text;LS.set('wp3-mine',mine);closeAll();sfx.gift();toast('Your gift is under the tree. It opens on Christmas Day.',3800)}
+ catch(e){toast('Your gift could not be saved. Try again.')}b.disabled=false};
+$('#giftBtn').onclick=()=>{actx();openGiftSheet()};
+
+/* ---------- share ---------- */
+const ICON={wa:'<path d="M12 3a9 9 0 0 0-7.8 13.4L3 21l4.7-1.2A9 9 0 1 0 12 3z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M9 8.5c.3 2.6 2.5 5.4 6 6.5l1-1.4-1.8-1-1 .8c-1-.5-2-1.5-2.5-2.5l.8-1-1-1.8z" fill="#fff"/>',x:'<path d="M5 4h4l10 16h-4z" fill="#fff"/><path d="M19 4l-6 7M5 20l6-7" stroke="#fff" stroke-width="2"/>',fb:'<path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.8.3-1.4 1.4-1.4h1.5V5.2a19 19 0 0 0-2.2-.1c-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.5v7z" fill="#fff"/>',tg:'<path d="M3.5 11.5l16-6.5-2.8 14-5-3.6-2.4 2.3.3-3.7 6.6-6-8.3 5z" fill="#fff"/>',cp:'<rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="#fff" stroke-width="1.8"/>'};
+function openReady(){if(!cur)return;const url=BASE+'#tree-'+cur.code,msg=`Hang a wish on ${ownerTitle(cur.name)} 🎄`;$('#linkIn').value=url;$('#codeOut').textContent=cur.code;
+ $('#readySvg').innerHTML=WP.miniScene(cur,'r');$('#readyH').textContent=isOwner()&&Date.now()-cur.at<15000?'Your tree is ready!':'Share your tree';
+ const e=encodeURIComponent;$('#soc').innerHTML=[['WhatsApp','#25d366','wa',`https://wa.me/?text=${e(msg+' '+url)}`],['X','#111','x',`https://twitter.com/intent/tweet?text=${e(msg)}&url=${e(url)}`],['Facebook','#1877f2','fb',`https://www.facebook.com/sharer/sharer.php?u=${e(url)}`],['Telegram','#2aa3e0','tg',`https://t.me/share/url?url=${e(url)}&text=${e(msg)}`]].map(([n,c,k,h])=>`<a href="${h}" target="_blank" rel="noopener"><i style="background:${c}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></i>${n}</a>`).join('')+`<button type="button" id="copyMsg"><i style="background:#6b4b1f"><svg viewBox="0 0 24 24">${ICON.cp}</svg></i>Message</button>`;
+ $('#readyNote').textContent=me.web?'Friends open the link, tap Leave a wish and hang an ornament. Anyone with the link can add one.':'Friends open the link, tap Leave a wish and hang an ornament. To let them write, share this page with them as Editors from the Share menu on claude.ai.';$('#copyMsg').onclick=()=>copy(msg+'\n'+url,'Message copied. Paste it anywhere.');openOv('readyOv')}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy did not work here. Select the text and copy it.')}}
+$('#copyBtn').onclick=()=>{$('#linkIn').select();copy($('#linkIn').value,'Link copied!')};$('#copyCode').onclick=()=>copy(cur.code,'Tree code copied!');
+$('#shareBtn').onclick=openReady;$('#editBtn').onclick=()=>{location.hash='edit'};
+
+/* ---------- start ---------- */
+async function boot(){
+ let db=null;S=localStore();
+ if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/health',{cache:'no-store'});if(r.ok&&(await r.json()).ok){S=apiStore();BASE=location.origin+location.pathname;if(!window.WP_THREE)window.WP_THREE='/vendor/three/'}}catch(e){}}
+ if(!me.web&&window.claude&&window.claude.use){const timer=new Promise(r=>setTimeout(()=>r(null),10000));db=await Promise.race([window.claude.use('db').catch(()=>null),timer])}
+ if(db){try{const user=await window.claude.use('user').catch(()=>null);const id=user?await user.id().catch(()=>null):null;const cw=user&&user.can?await user.can('data.write').catch(()=>null):null;
+  if(id){me={id,canWrite:cw!==false,local:false};S=dbStore(db)}}catch(e){}}
+ try{myTree=cleanTree(await S.mine());if(myTree)myTree.owner=me.id}catch(e){myTree=null}
+ $('#mineBtn').hidden=!myTree;ready=true;route()}
+$('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'room'},'h');boot();
+}
+</script>
+</body>
+</html>

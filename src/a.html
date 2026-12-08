@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wishing Pine</title>
+<meta name="claude:search" content="Wishing Pine is a Christmas wish tree maker. You create your own tree in five steps (name, painted or 3D style, colour, topper and background), share its link, and friends write letter-style wishes, choose an ornament and hang it on the tree with their name, or leave a wrapped gift that opens on Christmas. Tap any ornament to read its wish; private wishes are sealed for the tree's owner. Similar to a holiday guestbook or rolling-paper style message tree.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, festive and cosy: Christmas Eve, friends writing to friends
+   IDEA a hand-painted pine you grow yourself, where every wish is a letter tied on as an ornament
+   PICTURE the tree, large and finely painted (or a real 3D tree you can spin), on its chosen backdrop
+   COLOUR deep night pine for the ground, candle gold for light, berry red for the main action, letter-paper cream for writing
+   TYPE Fraunces for names and titles, Nunito Sans for the interface, Caveat for handwriting
+   LAYOUT phone: title, tree, actions docked low, sections below; laptop: tree on the left at full height, panel on the right */
+:root{color-scheme:dark;--bg:#0b1d17;--bg2:#10281f;--card:#132f25;--ink:#f7f1e5;--mute:#b9c9bf;--line:rgba(255,255,255,.13);--berry:#d0364a;--berry2:#e14b5f;--gold:#f2c35b;--paper:#fbf6ea;--pink:#3b2a1b;--pmute:#8a7559}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:72px}
+body{background:radial-gradient(1200px 600px at 70% -10%,#1d4334 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 'Nunito Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--gold)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.top{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:8px;padding:10px max(16px,4vw);background:rgba(11,29,23,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font:700 19px/1 Fraunces,Georgia,serif;margin-right:auto;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:15px;font-weight:700;text-decoration:none;color:var(--ink)}
+.ib:hover{background:rgba(255,255,255,.1)}
+.ib svg{width:20px;height:20px;flex:none}
+.ib[aria-pressed=false] .on,.ib[aria-pressed=true] .off{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:16px;border:0;background:var(--berry);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(208,54,74,.32),inset 0 1px 0 rgba(255,255,255,.25);text-decoration:none;transition:transform .15s,background .15s}
+.btn:hover{background:var(--berry2)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:#5a3a40;color:#cdb1b6;box-shadow:none;cursor:not-allowed}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.gold{background:var(--gold);color:#3a2608;box-shadow:0 8px 22px rgba(242,195,91,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.gold:hover{background:#f7cf72}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.wide{width:100%}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,52px);line-height:1.05}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+.mute{color:var(--mute)}
+.view{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(16px,4vw) 80px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .lead{font-size:18px;color:var(--mute);margin:18px 0 28px;max-width:34em}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--gold);font-size:15px;margin-bottom:14px}
+.eyebrow svg{width:18px;height:18px}
+.heroArt{position:relative;aspect-ratio:600/760;max-height:76vh;width:100%;margin:0 auto;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.heroArt svg{position:absolute;inset:0;width:100%;height:100%}
+.code{display:flex;gap:8px;margin-top:28px;max-width:420px}
+.code input{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 17px 'Nunito Sans',sans-serif;padding:0 14px;letter-spacing:.06em;text-transform:uppercase}
+.code input::placeholder{letter-spacing:0;text-transform:none;font-weight:400;color:#8ea596}
+.sec{margin-top:clamp(48px,7vw,88px)}
+.sec>h2{margin-bottom:6px}
+.sec>.mute{margin-bottom:22px}
+.trees{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tcard{display:grid;gap:8px;padding:10px 10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--ink)}
+.tcard:hover{border-color:rgba(242,195,91,.55)}
+.tcard .th{aspect-ratio:600/760;border-radius:12px;overflow:hidden;position:relative}
+.tcard .th svg{position:absolute;inset:0;width:100%;height:100%}
+.tcard b{font:600 17px/1.2 Fraunces,serif;padding:0 4px}
+.tcard span{font-size:14px;color:var(--mute);padding:0 4px;margin-top:-6px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.how div{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.how svg{width:44px;height:44px;margin-bottom:12px}
+.how p{color:var(--mute);margin-top:6px}
+/* create */
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.wprev{position:sticky;top:84px;aspect-ratio:600/760;max-height:calc(100vh - 110px);width:100%;margin:0 auto;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 0 1px var(--line)}
+.wprev>svg,.wprev>.t3{position:absolute;inset:0;width:100%;height:100%}
+.wprev .nm{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 18px!important;background:linear-gradient(transparent,rgba(8,14,10,.72));text-align:center;font:600 26px/1.1 Fraunces,serif;text-shadow:0 2px 14px rgba(0,0,0,.6);pointer-events:none;padding:0 16px}
+.wbox{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,3vw,32px)}
+.prog{display:flex;gap:6px;margin-bottom:10px}
+.prog i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+.prog i.on{background:var(--gold)}
+.stepN{font-size:14px;font-weight:800;color:var(--gold)}
+.wbox h2{margin:4px 0 6px}
+.wbox .sub{color:var(--mute);margin-bottom:20px}
+.field{display:block;width:100%;min-height:56px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:600 20px 'Nunito Sans',sans-serif;padding:0 16px}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+.opts{display:grid;gap:12px}
+.opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.op{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;padding:12px 8px 12px;border-radius:18px;border:2px solid transparent;background:rgba(255,255,255,.05);font-size:14px;font-weight:700;text-align:center;line-height:1.25}
+.op:hover{background:rgba(255,255,255,.09)}
+.op[aria-pressed=true]{border-color:var(--gold);background:rgba(242,195,91,.1)}
+.op[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' stroke='%233a2608' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.op .pic{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center}
+.op .pic svg{width:100%;height:100%}
+.op.big .pic{aspect-ratio:4/5}
+.op small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.sw{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 -6px 12px rgba(0,0,0,.3),inset 0 4px 8px rgba(255,255,255,.18)}
+.wnav{display:flex;gap:10px;margin-top:26px}
+.wnav .btn{flex:1}
+.wnav .ghost{flex:0 0 auto}
+/* tree view */
+.tv{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.thead{text-align:center}
+.thead h1{font-size:clamp(32px,5vw,46px)}
+.cnt{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:15px;background:rgba(0,0,0,.28);border:1px solid var(--line);padding:5px 14px;border-radius:18px}
+.cnt i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.stage{position:relative;aspect-ratio:600/860;width:100%;max-width:560px;margin:0 auto;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .t3,.heroArt .t3{position:absolute;inset:0}
+.t3 canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.stage.placing{touch-action:none}
+.stage .load3{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--mute);pointer-events:none}
+.place{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(12,24,20,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);z-index:3}
+.place{flex-wrap:wrap}.place p{flex:1 1 220px;font-weight:700;font-size:15px;line-height:1.3}.place .btn{flex:1 1 auto}
+.place .btn{min-height:46px;padding:0 16px;font-size:16px}
+.acts2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;max-width:560px;width:100%;margin:0 auto}
+.acts2 .btn{padding:0 12px;white-space:nowrap;font-size:16px;gap:8px}
+.owner{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.panel{display:grid;gap:clamp(40px,5vw,56px)}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.gc{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;text-align:center}
+.gc:hover{border-color:rgba(242,195,91,.5)}
+.gc svg{width:64px;height:64px}
+.gc small{color:var(--mute);font-weight:400;font-size:13px}
+.empty{padding:22px;border-radius:20px;border:1px dashed rgba(255,255,255,.22);color:var(--mute);text-align:center}
+.days{display:flex;align-items:baseline;gap:10px;margin:4px 0 18px;color:var(--mute)}
+.days b{font:700 40px/1 Fraunces,serif;color:var(--gold)}
+.fun{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--ink);text-decoration:none}
+.fc:hover{border-color:rgba(242,195,91,.5)}
+.fc svg{width:48px;height:48px}
+.fc b{display:block;font-size:16px}
+.fc span{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.fc[aria-pressed=true]{border-color:var(--gold);background:rgba(242,195,91,.08)}
+.foot{text-align:center;color:var(--mute);font-size:14px;padding:40px 16px 60px}
+/* svg bits */
+.it{cursor:pointer}
+.it .hit{fill:transparent}
+.it:focus-visible .hit{stroke:var(--gold);stroke-width:2;stroke-dasharray:4 4}
+.swy{animation:sway 5s ease-in-out infinite;transform-origin:0 -30px}
+.it.new .dp{animation:drop .8s cubic-bezier(.2,.9,.3,1.3) both}
+.lab{font:800 21px 'Nunito Sans',sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(10,20,16,.85);stroke-width:6px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+.pend{cursor:grab}
+.pend .ring{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:5 6;animation:spin 6s linear infinite;transform-origin:0 0}
+.pend.out{opacity:.45}
+.tw{animation:tw var(--t,2.6s) var(--d,0s) ease-in-out infinite}
+.spark{animation:spark .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes drop{0%{transform:translateY(-90px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spark{0%{opacity:1;scale:.3}100%{opacity:0;scale:1.6}}
+/* sheets */
+.ov{position:fixed;inset:0;z-index:40;background:rgba(3,10,8,.62);display:grid;align-items:end;justify-items:center;animation:fade .2s}
+.sheet{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--paper);color:var(--pink);border-radius:26px 26px 0 0;padding:22px 22px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 50px rgba(0,0,0,.4);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.dark{background:#122a21;color:var(--ink)}
+.shd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.shd h2{flex:1;font-size:24px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.06);display:grid;place-items:center;flex:none}
+.dark .x{background:rgba(255,255,255,.08)}
+.x svg{width:20px;height:20px}
+.steps{display:flex;gap:6px;flex:none}
+.steps i{width:22px;height:5px;border-radius:3px;background:rgba(59,42,27,.18)}
+.steps i.on{background:var(--berry)}
+.letter{position:relative;border-radius:18px;padding:18px 18px 14px;background:#fffdf6 repeating-linear-gradient(transparent 0 33px,rgba(140,110,70,.16) 33px 34px);border:1px solid #eadfc8;box-shadow:0 2px 0 #efe4cc,0 4px 0 #f6eedd}
+.dear{font:700 28px/34px Caveat,cursive;color:#7a1f2c}
+.letter textarea{display:block;width:100%;min-height:170px;border:0;background:transparent;resize:none;font:500 25px/34px Caveat,cursive;color:#2e2218;padding:0;margin:0}
+.letter textarea:focus{outline:none}
+.letter textarea::placeholder{color:#b09a7c}
+.lfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #e2d3b4;background:#fff;font-weight:700;font-size:14px;color:#6b4b1f}
+.chip svg{width:16px;height:16px}
+.wc{font-size:13px;color:var(--pmute)}
+.lab2{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
+.inp{display:block;width:100%;min-height:50px;border-radius:14px;border:1px solid #e2d3b4;background:#fff;color:#2e2218;font:600 17px 'Nunito Sans',sans-serif;padding:0 14px}
+.inp.hand{font:700 24px Caveat,cursive}
+.tog{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ece2cc;cursor:pointer}
+.tog:last-of-type{border-bottom:0}
+.tog div{flex:1}
+.tog b{display:block;font-size:16px}
+.tog small{display:block;color:var(--pmute);font-size:14px;line-height:1.35}
+.tog input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:#d8ccb4;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tog input:checked{background:#2e8b57}
+.tog input:checked::after{transform:translateX(20px)}
+.sheet .btn{margin-top:18px}
+.orns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.orn{display:grid;justify-items:center;gap:2px;padding:8px 2px 10px;border-radius:16px;border:2px solid transparent;background:#f3ead6;font-size:13px;font-weight:700;line-height:1.2;color:#4b3722}
+.orn svg{width:54px;height:54px}
+.orn[aria-pressed=true]{border-color:var(--berry);background:#fff}
+.oprev{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:#f3ead6;margin-bottom:14px}
+.oprev svg{width:72px;height:72px;flex:none}
+.oprev b{font:600 20px Fraunces,serif;display:block}
+.oprev span{font-size:14px;color:var(--pmute)}
+.body{font:500 25px/34px Caveat,cursive;color:#2e2218;white-space:pre-wrap;overflow-wrap:anywhere}
+.from{font:700 26px Caveat,cursive;text-align:right;margin-top:10px;color:#7a1f2c}
+.meta{font-size:14px;color:var(--pmute);margin-top:12px}
+.sealed{display:grid;justify-items:center;gap:10px;text-align:center;padding:16px 8px;font-weight:700}
+.sealed svg{width:76px;height:76px}
+.row2{display:flex;gap:10px}
+.row2 .btn{flex:1}
+.btn.line{background:transparent;color:#8a2131;border:1.5px solid #e2c8c0;box-shadow:none}
+.btn.line:hover{background:#fff2ef}
+.link{display:flex;gap:8px;margin-top:6px}
+.link input{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:600 15px 'Nunito Sans',sans-serif;padding:0 12px}
+.link .btn{margin:0;min-height:50px;padding:0 16px;font-size:16px}
+.soc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.soc a,.soc button{display:grid;justify-items:center;gap:6px;padding:10px 2px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+.soc a:hover,.soc button:hover{background:rgba(255,255,255,.12)}
+.soc i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.soc svg{width:22px;height:22px}
+.tcode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(242,195,91,.1);border:1px solid rgba(242,195,91,.35)}
+.tcode b{font:700 26px/1 Fraunces,serif;letter-spacing:.12em;color:var(--gold)}
+.tcode span{font-size:14px;color:var(--mute)}
+.ready{display:grid;justify-items:center;text-align:center;gap:6px;margin:-4px 0 18px}
+.ready svg{width:120px;height:150px}
+.ready p{color:var(--mute)}
+.wraps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.wraps .orn svg{width:60px;height:60px}
+.note2{font-size:14px;color:var(--mute);margin-top:14px;line-height:1.45}
+.sheet:not(.dark) .note2{color:var(--pmute)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;z-index:60;background:#fbf6ea;color:#2e2218;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:.3s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:760px){.ov{align-items:center}.sheet{border-radius:26px;max-height:88vh}}
+@media(min-width:980px){
+ .tv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:clamp(28px,4vw,64px);row-gap:22px}
+ .tv .left{display:contents}
+ .stage{grid-column:1;grid-row:1/4;position:sticky;top:84px;height:calc(100vh - 112px);min-height:560px;width:auto;max-width:100%;margin:0}
+ .thead{grid-column:2;text-align:left;padding-top:8px}
+ .owner{justify-content:flex-start}
+ .acts2{grid-column:2;margin:0;max-width:none}
+ .tv .panel{grid-column:2;padding-top:18px}
+}
+@media(max-width:979px){.tv .left{display:grid;gap:14px}.acts2{position:sticky;bottom:10px;z-index:8;padding:8px;border-radius:22px;background:rgba(11,29,23,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}}
+@media(max-width:820px){.hero,.wiz{grid-template-columns:minmax(0,1fr)}.heroArt{width:min(100%,calc(62vh * 600 / 760))}.wprev{position:relative;top:0;width:min(100%,calc(48vh * 600 / 760))}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand span{display:none}.opts.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.op{padding:8px 4px;font-size:13px}.sw{width:42px;height:42px}.fun{grid-template-columns:minmax(0,1fr)}.wraps{grid-template-columns:repeat(3,minmax(0,1fr))}.top .ib .t{display:none}.top{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="gdefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs></defs></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="top">
+ <a class="brand" href="#" id="home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l5 7h-3l6 7h-3.5l6.5 8H5l6.5-8H8l6-7h-3z" fill="#2f8f5b"/><path d="M16 3l5 7h-3l6 7h-3.5l6.5 8H16z" fill="#237047"/><rect x="14" y="25" width="4" height="5" rx="1" fill="#8a5a33"/><circle cx="13" cy="14" r="1.6" fill="#f2c35b"/><circle cx="19" cy="19" r="1.6" fill="#e2475b"/><circle cx="12" cy="21" r="1.6" fill="#f7f1e5"/></svg><span>Wishing Pine</span></a>
+ <button class="ib" id="mineBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 6h-2.5l4.5 6h-3l4 5H5l4-5H6l4.5-6H8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="t">My tree</span></button>
+ <button class="ib" id="musBtn" type="button" aria-pressed="false" aria-label="Music box"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.8"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+
+<main>
+<section class="view" id="vHome">
+ <div class="hero">
+  <div>
+   <div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.3L21 9l-5 4.3L17.6 20 12 16.6 6.4 20 8 13.3 3 9l6.4-.7z" fill="currentColor"/></svg>A Christmas wish tree</div>
+   <h1>Grow a tree full of wishes from the people you love.</h1>
+   <p class="lead">Make your own pine in five quick steps, share the link, and watch it fill with ornaments. Each one is a letter from a friend, hung with their name.</p>
+   <div class="acts">
+    <a class="btn" href="#create" id="createBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Create my tree</a>
+    <button class="btn ghost" type="button" id="openMine" hidden>Open my tree</button>
+   </div>
+   <form class="code" id="codeForm" autocomplete="off"><label for="codeIn" class="sr" hidden>Tree code</label><input id="codeIn" maxlength="8" placeholder="Have a tree code? Type it here" aria-label="Tree code"><button class="btn ghost" type="submit">Open</button></form>
+  </div>
+  <div class="heroArt" id="heroArt" aria-label="A Christmas tree with ornaments in a cosy room" role="img"><svg id="heroSvg" viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice"></svg><div class="t3" id="heroT3"></div></div>
+ </div>
+ <div class="sec" id="treesSec" hidden>
+  <h2>Trees on this page</h2>
+  <p class="mute">Open a friend's tree to hang a wish on it.</p>
+  <div class="trees" id="trees"></div>
+ </div>
+ <div class="sec">
+  <h2>How it works</h2>
+  <p class="mute">Three small steps from a bare pine to a tree full of letters.</p>
+  <div class="how">
+   <div><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#1f4a39"/><path d="M22 9l6 9h-3.5l6.5 8h-4l5 7H12l5-7h-4l6.5-8H16z" fill="#3aa56d"/><rect x="20" y="33" width="4" height="4" fill="#8a5a33"/></svg><h3>Make your tree</h3><p>Pick a name, a painted or 3D style, a colour, a topper and a backdrop.</p></div>
+   <div><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#1f4a39"/><rect x="11" y="13" width="22" height="18" rx="2" fill="#fbf6ea"/><path d="M11 15l11 8 11-8" fill="none" stroke="#c9b893" stroke-width="1.6"/><circle cx="22" cy="23" r="3.5" fill="#d0364a"/></svg><h3>Share the link</h3><p>Send it to friends and family. They need edit access to hang a wish.</p></div>
+   <div><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#1f4a39"/><path d="M22 8v7" stroke="#e9dcc0" stroke-width="1.4"/><circle cx="22" cy="24" r="9" fill="#d0364a"/><rect x="19" y="13" width="6" height="4" rx="1" fill="#f2c35b"/><ellipse cx="19" cy="21" rx="3" ry="2" fill="#fff" opacity=".5"/></svg><h3>Read their wishes</h3><p>Tap any ornament to open the letter. Private ones are sealed just for you.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="vCreate" hidden>
+ <div class="wiz">
+  <div class="wprev" id="wPrev"><svg id="wSvg" viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="t3" id="wT3" hidden></div><div class="nm" id="wNm"></div></div>
+  <div class="wbox">
+   <div class="prog" id="prog"><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="stepN" id="stepN">Step 1 of 5</div>
+   <h2 id="wTitle">Name your tree</h2>
+   <p class="sub" id="wSub">This is the name your friends will see.</p>
+   <div id="wBody"></div>
+   <div class="wnav"><button class="btn ghost" type="button" id="wBack">Back</button><button class="btn" type="button" id="wNext">Next</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="vTree" hidden>
+ <div class="tv">
+  <div class="left">
+   <div class="thead">
+    <h1 id="tName">A Christmas tree</h1>
+    <div class="cnt" id="tCount"><i></i><span>No wishes yet</span></div>
+    <div class="owner" id="ownerActs" hidden style="margin-top:16px"><button class="ib" type="button" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="1.8"/></svg>Share</button><button class="ib" type="button" id="editBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Edit tree</button></div>
+    <p class="mute" id="tNote" style="margin-top:12px;font-size:15px"></p>
+   </div>
+   <div class="stage" id="stage"><svg id="scene" viewBox="0 0 600 860" aria-label="The Christmas tree" role="group"></svg><div class="t3" id="t3" hidden></div><div class="load3" id="load3" hidden>Loading the 3D tree…</div><svg id="front" viewBox="0 0 600 860" style="pointer-events:none" aria-hidden="true"></svg>
+    <div class="place" id="placeBar" hidden><p id="placeTxt">Drag your ornament onto the tree.</p><button class="btn ghost" type="button" id="pCancel" style="min-width:0">Cancel</button><button class="btn" type="button" id="pHang">Hang it</button></div>
+   </div>
+   <div class="acts2" id="acts">
+    <button class="btn" type="button" id="wishBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 8l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Leave a wish</button>
+    <button class="btn gold" type="button" id="giftBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="7" width="18" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v13M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leave a gift</button>
+   </div>
+  </div>
+  <div class="panel">
+   <div>
+    <h2 id="gTitle">Gifts under the tree</h2>
+    <div class="days" id="days"></div>
+    <div class="gifts" id="gifts"></div>
+   </div>
+   <div>
+    <h2>More Christmas fun</h2>
+    <p class="mute" style="margin:4px 0 16px">Little extras for the season.</p>
+    <div class="fun">
+     <a class="fc" href="#create"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#1f4a39"/><path d="M24 9l7 10h-4l7 9h-4.5l6.5 9H12l6.5-9H14l7-9h-4z" fill="#3aa56d"/><circle cx="34" cy="34" r="8" fill="#d0364a"/><path d="M34 30v8M30 34h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><div><b>Make your own tree</b><span>Start a tree and collect wishes too.</span></div></a>
+     <button class="fc" type="button" id="snowFun" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#23415a"/><g stroke="#eaf4ff" stroke-width="2.2" stroke-linecap="round"><path d="M24 11v26M12.7 17.5l22.6 13M12.7 30.5l22.6-13"/><path d="M20 13l4 3 4-3M20 35l4-3 4 3"/></g></svg><div><b>Let it snow</b><span>Turn the snowfall into a blizzard.</span></div></button>
+     <button class="fc" type="button" id="musFun" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#4a2a1f"/><rect x="10" y="20" width="28" height="18" rx="3" fill="#b8763f"/><rect x="10" y="15" width="28" height="7" rx="2" fill="#d6955a"/><circle cx="24" cy="29" r="4" fill="#f2c35b"/><path d="M38 26h4v-6" stroke="#e9dcc0" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div><b>Music box</b><span>A soft carol while you read.</span></div></button>
+     <button class="fc" type="button" id="inspFun"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#5a2230"/><rect x="12" y="11" width="24" height="28" rx="3" fill="#fbf6ea"/><path d="M16 19h16M16 24h16M16 29h10" stroke="#c9b893" stroke-width="2" stroke-linecap="round"/><path d="M33 33l5 5" stroke="#f2c35b" stroke-width="3" stroke-linecap="round"/></svg><div><b>Christmas card ideas</b><span>A warm line to borrow for a card.</span></div></button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+<p class="foot">Wishing Pine. Made for the season.</p>
+
+<div class="ov" id="compose" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+ <div class="shd"><button class="x" type="button" id="cBack" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="cTitle">Leave a wish</h2><div class="steps"><i class="on"></i><i></i></div><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+ <div id="cStep1">
+  <div class="letter"><div class="dear" id="cDear">Dear friend,</div><textarea id="cText" maxlength="1000" placeholder="Write your wish here…" aria-label="Your wish"></textarea>
+   <div class="lfoot"><button class="chip" type="button" id="inspBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.3L21 9l-5 4.3L17.6 20 12 16.6 6.4 20 8 13.3 3 9l6.4-.7z" fill="#e0a23a"/></svg>Find inspiration</button><span class="wc" id="cCount">0/1000</span></div></div>
+  <label class="lab2" for="cFrom">From</label><input class="inp hand" id="cFrom" maxlength="30" placeholder="Your name">
+  <div style="margin-top:8px">
+   <label class="tog"><div><b>Hide my name</b><small id="hideHint">Your name shows under your ornament.</small></div><input type="checkbox" id="cHide"></label>
+   <label class="tog"><div><b>Let others read it</b><small id="openHint">Everyone who opens this tree can read it.</small></div><input type="checkbox" id="cOpen" checked></label>
+  </div>
+  <button class="btn wide" type="button" id="cNext" disabled>Choose an ornament</button>
+ </div>
+ <div id="cStep2" hidden>
+  <div class="oprev"><svg viewBox="-24 -24 48 48" id="cPrevSvg" aria-hidden="true"></svg><div><b id="cPrevName">Red bauble</b><span>Next, drag it to a spot on the tree.</span></div></div>
+  <div class="orns" id="orns"></div>
+  <button class="btn wide" type="button" id="cPlace">Place it on the tree</button>
+ </div>
+</div></div>
+
+<div class="ov" id="reader" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rDear">
+ <div class="shd"><h2 style="font-size:20px" id="rKind">A wish</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+ <div class="letter"><div class="dear" id="rDear">Dear friend,</div><div id="rBody" class="body"></div><div class="from" id="rFrom"></div></div>
+ <p class="meta" id="rMeta"></p>
+ <div class="row2"><button class="btn line" type="button" id="rDel" hidden>Take it down</button><button class="btn" type="button" id="rOk" data-close>Close</button></div>
+</div></div>
+
+<div class="ov" id="giftSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gH">
+ <div class="shd"><h2 id="gH">Leave a gift</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+ <p style="margin:-6px 0 12px;color:var(--pmute)">Wrap a note and set it under the tree. It opens on Christmas Day.</p>
+ <div class="wraps" id="wraps"></div>
+ <div class="letter" style="margin-top:14px"><div class="dear" id="gDear">Dear friend,</div><textarea id="gText" maxlength="600" style="min-height:120px" placeholder="A little note inside the gift…" aria-label="Gift note"></textarea></div>
+ <label class="lab2" for="gFrom">From</label><input class="inp hand" id="gFrom" maxlength="30" placeholder="Your name">
+ <div style="margin-top:8px">
+  <label class="tog"><div><b>Hide my name</b><small>The tag will say Anonymous.</small></div><input type="checkbox" id="gHide"></label>
+  <label class="tog"><div><b>Let others read it</b><small id="gOpenHint">After Christmas, anyone on this tree can read it.</small></div><input type="checkbox" id="gOpen"></label>
+ </div>
+ <button class="btn wide" type="button" id="gSave" disabled>Put it under the tree</button>
+</div></div>
+
+<div class="ov" id="readyOv" hidden><div class="sheet dark" role="dialog" aria-modal="true" aria-labelledby="readyH">
+ <div class="shd"><h2 id="readyH">Your tree is ready!</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+ <div class="ready"><svg viewBox="0 30 600 760" id="readySvg" aria-hidden="true"></svg><p id="readyP">Share the link so friends can hang their wishes.</p></div>
+ <label class="lab2" for="linkIn" style="color:var(--ink)">Your tree's link</label>
+ <div class="link"><input id="linkIn" readonly><button class="btn gold" type="button" id="copyBtn">Copy</button></div>
+ <div class="soc" id="soc"></div>
+ <div class="tcode"><div><span>Tree code</span><br><b id="codeOut">------</b></div><button class="btn ghost" type="button" id="copyCode" style="min-height:44px;margin:0;font-size:15px">Copy code</button></div>
+ <p class="note2" id="readyNote">Friends open the link, tap Leave a wish and hang an ornament. To let them write, share this page with them as Editors from the Share menu on claude.ai.</p>
+ <button class="btn wide" type="button" data-close>See my tree</button>
+</div></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
