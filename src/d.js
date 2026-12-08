@@ -51,10 +51,10 @@ function dbStore(db){const tr=db.collection('trees');
   add:async(kind,o)=>{const id=rid();await db.collection(kind).doc(id).set(o);return id},del:(kind,id)=>db.collection(kind).doc(id).delete(),
   key:async()=>{const s=await db.collection('data/users/'+me.id).doc('key').get();return s.exists?s.data():null},setKey:k=>db.collection('data/users/'+me.id).doc('key').set(k)}}
 
-function apiStore(){let id=LS.get('wp3-me',null);if(!id||!id.uid){const r=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');id={uid:'u_'+r().slice(0,22),token:r()+r()};LS.set('wp3-me',id)}
+function apiStore(live){let id=LS.get('wp3-me',null);if(!id||!id.uid){const r=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');id={uid:'u_'+r().slice(0,22),token:r()+r()};LS.set('wp3-me',id)}
  me={id:id.uid,canWrite:true,local:false,web:true};const H={'Content-Type':'application/json','X-User':id.uid,'X-Token':id.token};
  const call=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:H,body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.error||'Request failed');return j};
- const streams={};const listen=(code,f)=>{const k=code||'*';if(!streams[k]){const fs=new Set();let es=null;const open=()=>{es=new EventSource('/api/stream?tree='+encodeURIComponent(k));es.onmessage=()=>fs.forEach(x=>x());es.onerror=()=>{es.close();setTimeout(open,3000)}};open();streams[k]={fs,close:()=>es&&es.close()}}streams[k].fs.add(f);return()=>{streams[k].fs.delete(f);if(!streams[k].fs.size){streams[k].close();delete streams[k]}}};
+ const streams={};const listen=(code,f)=>{const k=code||'*';if(!streams[k]){const fs=new Set();let es=null;if(live){const open=()=>{es=new EventSource('/api/stream?tree='+encodeURIComponent(k));es.onmessage=()=>fs.forEach(x=>x());es.onerror=()=>{es.close();setTimeout(open,3000)}};open();streams[k]={fs,close:()=>es&&es.close()}}else{let v=null,tm=0;const tick=async()=>{if(!document.hidden){try{const r=await fetch('/api/version?tree='+encodeURIComponent(k),{cache:'no-store'});const n=(await r.json()).v;if(v!==null&&n!==v)fs.forEach(x=>x());v=n}catch(e){}}tm=setTimeout(tick,4000)};tick();streams[k]={fs,close:()=>clearTimeout(tm)}}}streams[k].fs.add(f);return()=>{streams[k].fs.delete(f);if(!streams[k].fs.size){streams[k].close();delete streams[k]}}};
  return{mine:()=>call('GET','/api/trees/'+id.uid),save:t=>call('PUT','/api/trees/'+id.uid,t),find:c=>call('GET','/api/find?code='+encodeURIComponent(c)),list:()=>call('GET','/api/trees'),
   watchTree:(c,cb)=>{const f=()=>call('GET','/api/find?code='+encodeURIComponent(c)).then(cb,()=>cb(undefined));f();return listen(c,f)},
   watch:(kind,c,cb)=>{const f=()=>call('GET',`/api/items/${kind}?tree=${encodeURIComponent(c)}`).then(cb,()=>{});f();return listen(c,f)},
@@ -257,7 +257,7 @@ $('#shareBtn').onclick=openReady;$('#editBtn').onclick=()=>{location.hash='edit'
 /* ---------- start ---------- */
 async function boot(){
  let db=null;S=localStore();
- if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/health',{cache:'no-store'});if(r.ok&&(await r.json()).ok){S=apiStore();BASE=location.origin+location.pathname;if(!window.WP_THREE)window.WP_THREE='/vendor/three/'}}catch(e){}}
+ if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/health',{cache:'no-store'});const hj=r.ok?await r.json():null;if(hj&&hj.ok){S=apiStore(hj.live!==false);BASE=location.origin+location.pathname;if(!window.WP_THREE)window.WP_THREE='/vendor/three/'}}catch(e){}}
  if(!me.web&&window.claude&&window.claude.use){const timer=new Promise(r=>setTimeout(()=>r(null),10000));db=await Promise.race([window.claude.use('db').catch(()=>null),timer])}
  if(db){try{const user=await window.claude.use('user').catch(()=>null);const id=user?await user.id().catch(()=>null):null;const cw=user&&user.can?await user.can('data.write').catch(()=>null):null;
   if(id){me={id,canWrite:cw!==false,local:false};S=dbStore(db)}}catch(e){}}
