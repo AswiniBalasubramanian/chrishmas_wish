@@ -147,7 +147,7 @@ async function saveTree(){const b=$('#wNext');b.disabled=true;b.textContent='Pla
 /* ---------- tree page ---------- */
 const isOwner=()=>cur&&cur.owner===me.id;
 const healed={};function nf(){$('#vTree').classList.add('nf');$('#nfBox').hidden=false}
-function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfBox').hidden=true;cur=null;wishes=[];gifts=[];$('#tName').textContent='Opening the tree…';$('#tCount').hidden=true;$('#scene').innerHTML='';$('#front').innerHTML='';$('#gifts').innerHTML='';$('#acts').hidden=true;$('#ownerActs').hidden=true;$('#tNote').textContent='';
+function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfBox').hidden=true;cur=null;wishes=[];gifts=[];$('#tName').textContent='Opening the tree…';$('#tCount').hidden=true;$('#scene').innerHTML='';$('#front').innerHTML='';$('#gifts').innerHTML='';$('#acts').hidden=true;$('#ownerActs').hidden=true;$('#friendActs').hidden=true;$('#tNote').textContent='';
  let first=true;
  unsub.push(S.watchTree(code,t=>{if(t===undefined){$('#tName').textContent='This tree could not be loaded';return}
   if(!t){const mine=LS.get('wp3-tree',null);
@@ -158,7 +158,7 @@ function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfB
  unsub.push(S.watch('ornaments',code,l=>{wishes=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderWishes();renderHead()}));
  unsub.push(S.watch('gifts',code,l=>{gifts=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderGifts()}))}
 function renderHead(){if(!cur)return;$('#tName').textContent=ownerTitle(cur.name);const n=wishes.length;$('#tCount').hidden=false;$('#tCount span').textContent=n?`${n} ${n===1?'wish':'wishes'} on the tree`:'No wishes yet. Be the first!';
- $('#acts').hidden=false;$('#ownerActs').hidden=!isOwner();$('#gTitle').textContent=`Gifts under ${cur.name||'the'}${cur.name?(/s$/i.test(cur.name)?"'":"'s"):''} tree`;
+ $('#acts').hidden=false;$('#ownerActs').hidden=!isOwner();$('#friendActs').hidden=isOwner()||!me.canWrite;$('#ownLink').href=myTree?'#tree-'+myTree.code:'#create';$('#ownLink span').textContent=myTree?'Open my tree':'Create your own tree';$('#gTitle').textContent=`Gifts under ${cur.name||'the'}${cur.name?(/s$/i.test(cur.name)?"'":"'s"):''} tree`;
  $('#tNote').textContent=!me.canWrite?'You can read this tree. To hang a wish, ask its owner to share the page with you as an Editor.':me.local?'Preview mode: this tree is saved in this browser only.':'';
  document.title=ownerTitle(cur.name)+' · Wishing Pine'}
 let mode='2d';

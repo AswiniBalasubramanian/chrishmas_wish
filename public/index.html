@@ -516,6 +516,7 @@ p{margin:0}
     <h1 id="tName">A Christmas tree</h1>
     <div class="cnt" id="tCount"><i></i><span>No wishes yet</span></div>
     <div class="owner" id="ownerActs" hidden style="margin-top:16px"><button class="ib" type="button" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="1.8"/></svg>Share</button><button class="ib" type="button" id="editBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Edit tree</button></div>
+    <div class="owner" id="friendActs" hidden style="margin-top:16px"><a class="ib" id="ownLink" href="#create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 6h-2.5l4.5 6h-3l4 5H5l4-5H6l4.5-6H8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Create your own tree</span></a></div>
     <p class="mute" id="tNote" style="margin-top:12px;font-size:15px"></p>
    </div>
    <div class="stage" id="stage"><svg id="scene" viewBox="0 0 600 860" aria-label="The Christmas tree" role="group"></svg><div class="t3" id="t3" hidden></div><div class="load3" id="load3" hidden>Loading the 3D tree…</div><svg id="front" viewBox="0 0 600 860" style="pointer-events:none" aria-hidden="true"></svg>
@@ -1395,7 +1396,7 @@ async function saveTree(){const b=$('#wNext');b.disabled=true;b.textContent='Pla
 /* ---------- tree page ---------- */
 const isOwner=()=>cur&&cur.owner===me.id;
 const healed={};function nf(){$('#vTree').classList.add('nf');$('#nfBox').hidden=false}
-function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfBox').hidden=true;cur=null;wishes=[];gifts=[];$('#tName').textContent='Opening the tree…';$('#tCount').hidden=true;$('#scene').innerHTML='';$('#front').innerHTML='';$('#gifts').innerHTML='';$('#acts').hidden=true;$('#ownerActs').hidden=true;$('#tNote').textContent='';
+function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfBox').hidden=true;cur=null;wishes=[];gifts=[];$('#tName').textContent='Opening the tree…';$('#tCount').hidden=true;$('#scene').innerHTML='';$('#front').innerHTML='';$('#gifts').innerHTML='';$('#acts').hidden=true;$('#ownerActs').hidden=true;$('#friendActs').hidden=true;$('#tNote').textContent='';
  let first=true;
  unsub.push(S.watchTree(code,t=>{if(t===undefined){$('#tName').textContent='This tree could not be loaded';return}
   if(!t){const mine=LS.get('wp3-tree',null);
@@ -1406,7 +1407,7 @@ function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfB
  unsub.push(S.watch('ornaments',code,l=>{wishes=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderWishes();renderHead()}));
  unsub.push(S.watch('gifts',code,l=>{gifts=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderGifts()}))}
 function renderHead(){if(!cur)return;$('#tName').textContent=ownerTitle(cur.name);const n=wishes.length;$('#tCount').hidden=false;$('#tCount span').textContent=n?`${n} ${n===1?'wish':'wishes'} on the tree`:'No wishes yet. Be the first!';
- $('#acts').hidden=false;$('#ownerActs').hidden=!isOwner();$('#gTitle').textContent=`Gifts under ${cur.name||'the'}${cur.name?(/s$/i.test(cur.name)?"'":"'s"):''} tree`;
+ $('#acts').hidden=false;$('#ownerActs').hidden=!isOwner();$('#friendActs').hidden=isOwner()||!me.canWrite;$('#ownLink').href=myTree?'#tree-'+myTree.code:'#create';$('#ownLink span').textContent=myTree?'Open my tree':'Create your own tree';$('#gTitle').textContent=`Gifts under ${cur.name||'the'}${cur.name?(/s$/i.test(cur.name)?"'":"'s"):''} tree`;
  $('#tNote').textContent=!me.canWrite?'You can read this tree. To hang a wish, ask its owner to share the page with you as an Editor.':me.local?'Preview mode: this tree is saved in this browser only.':'';
  document.title=ownerTitle(cur.name)+' · Wishing Pine'}
 let mode='2d';
