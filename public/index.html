@@ -98,7 +98,7 @@ p{margin:0}
 .op[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' stroke='%233a2608' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
 .op .pic{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center}
 .op .pic svg{width:100%;height:100%}
-.op.big .pic{aspect-ratio:4/5}.op .pic.tpv{aspect-ratio:4/5;background:radial-gradient(120% 80% at 50% 100%,rgba(255,214,140,.16),transparent 60%),rgba(0,0,0,.22)}.tpv svg{width:100%;height:100%}
+.op.big .pic{aspect-ratio:4/5}.op .pic.tpi{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}.tpi img,.tpi svg{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}.op .pic.tpv{aspect-ratio:4/5;background:radial-gradient(120% 80% at 50% 100%,rgba(255,214,140,.16),transparent 60%),rgba(0,0,0,.22)}.tpv svg{width:100%;height:100%}
 .op small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .sw{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 -6px 12px rgba(0,0,0,.3),inset 0 4px 8px rgba(255,255,255,.18)}
 .wnav{display:flex;gap:10px;margin-top:26px}
@@ -740,7 +740,12 @@ function labelCanvas(text){return cv(320,80,(g)=>{g.font='700 44px "Plus Jakarta
 function tagCanvas(text){return cv(256,128,(g)=>{g.fillStyle='#fbf6ea';g.beginPath();g.moveTo(30,6);g.lineTo(250,6);g.lineTo(250,122);g.lineTo(30,122);g.lineTo(6,64);g.closePath();g.fill();g.fillStyle='#c9b893';g.beginPath();g.arc(30,64,7,0,7);g.fill();g.fillStyle='#8a7559';g.font='700 26px "Plus Jakarta Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('From',140,36);g.fillStyle='#7a1f2c';g.font='700 42px Caveat,cursive';g.fillText(text.length>11?text.slice(0,10)+'…':text,140,80)})}
 
 /* glossy rendered icons of the 3D ornaments, made once and kept */
-WP.icons={};let iconJob=null;
+WP.icons={};WP.topIcons={};let iconJob=null,topJob=null;
+WP.makeTopIcons=(kinds,onEach)=>{if(topJob)return topJob.then(()=>kinds.forEach(k=>WP.topIcons[k]&&onEach(k,WP.topIcons[k])));
+ topJob=(async()=>{await WP.load3D();const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:176px;height:176px;pointer-events:none';document.body.append(h);
+  const V=WP.create3D(h,{viewer:true,icon:true});V.spin(false);
+  try{for(const k of kinds){if(!WP.topIcons[k]){try{WP.topIcons[k]=V.snapTop(k)}catch(e){}}if(WP.topIcons[k])onEach(k,WP.topIcons[k]);await new Promise(r=>setTimeout(r,16))}}finally{V.dispose();h.remove()}})();
+ return topJob};
 WP.makeIcons=(kinds,onEach)=>{if(iconJob)return iconJob.then(()=>kinds.forEach(k=>WP.icons[k]&&onEach(k,WP.icons[k])));
  iconJob=(async()=>{await WP.load3D();const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:176px;height:176px;pointer-events:none';document.body.append(h);
   const V=WP.create3D(h,{viewer:true,icon:true});V.spin(false);
@@ -993,6 +998,9 @@ WP.create3D=(host,o={})=>{
  I.placed=()=>pend?{h3:+pend.userData.h.toFixed(4),a3:+(((pend.userData.a%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI).toFixed(4)}:null;
  I.set=t=>{buildTree(t)};
  I.snap=k=>{I.showOrn(k);ctr.update();renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png')};
+ I.snapTop=k=>{shadowCatch.visible=false;if(viewG){disposeTree(viewG);viewG=null}if(!treeG){treeG=new T.Group();world.add(treeG)}buildTop(k);const g=topG;treeG.remove(g);world.add(g);g.rotation.y=0;g.traverse(m=>{if(m.isSprite||m.isLight)m.visible=false});tame(g);
+  g.position.set(0,0,0);g.updateMatrixWorld(true);const b=new T.Box3();g.traverse(m=>{if(m.isMesh&&m.visible){m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))}});const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());const sc=.56/Math.max(sz.x,sz.y,.001);g.scale.setScalar(sc);g.position.set(-c.x*sc,-c.y*sc,-c.z*sc);
+  ctr.update();renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/png');disposeTree(g);topG=null;return url};
  let viewG=null;I.showOrn=k=>{shadowCatch.visible=false;if(viewG)disposeTree(viewG);viewG=new T.Group();const orn=makeOrn(k);viewG.add(orn);world.add(viewG);tame(viewG);{const b=new T.Box3();orn.traverse(m=>{if(m.isMesh&&m.visible&&m.parent.visible){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);b.union(bb)}});orn.updateMatrixWorld(true);b.makeEmpty();orn.traverse(m=>{if(m.isMesh&&m.visible&&m.parent.visible){const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);b.union(bb)}});const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());const sc=.56/Math.max(sz.x,sz.y,.001);orn.scale.setScalar(sc);orn.position.set(-c.x*sc,-c.y*sc,-c.z*sc)}if(!vis||!raf)I.start()};
  I.spin=on=>{ctr.autoRotate=!!on};
 
@@ -1120,7 +1128,8 @@ function wStep(){const st=STEPS[wi];$('#stepN').textContent=`Step ${wi+1} of 5`;
  if(wi===0)h=`<label for="wName" class="lab2" style="margin-top:0">Your name</label><input class="field" id="wName" maxlength="24" placeholder="For example, Maya" value="${esc(wz.name)}" autocomplete="given-name"><p class="hint" id="wHint">${esc(ownerTitle(wz.name||'Your name'))}</p>`;
  else if(wi===1)h=`<div class="opts c2" data-k="style">${op('3d',wz.style,`<div class="pic" style="background:radial-gradient(circle at 50% 40%,#2a5a45,#0f2a20)"><svg viewBox="0 0 120 150"><defs><linearGradient id="g3d" x1="0" x2="1"><stop offset="0" stop-color="#4fb57a"/><stop offset=".55" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3322"/></linearGradient></defs><ellipse cx="60" cy="132" rx="40" ry="7" fill="#000" opacity=".35"/><path d="M60 12L96 122Q60 136 24 122Z" fill="url(#g3d)"/><path d="M60 12L96 122Q78 128 60 129Z" fill="#000" opacity=".25"/><path d="M34 100Q60 112 88 92M40 74Q62 84 82 66M48 48Q62 56 74 42" stroke="#e2ad3e" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="5" fill="#c8283c"/><circle cx="72" cy="60" r="4.5" fill="#2f63c4"/><circle cx="58" cy="108" r="5" fill="#e2ad3e"/><path d="M60 2l3 6 6 .8-4.5 4 1.2 6.2L60 16l-5.7 3 1.2-6.2-4.5-4 6-.8z" fill="#f2c35b"/><text x="104" y="24" font-size="15" font-weight="800" fill="#f2c35b" text-anchor="end" font-family="Nunito Sans,sans-serif">3D</text></svg></div>`,'3D (recommended)','Most detailed. Spin and zoom it','big')}${op('painted',wz.style,`<div class="pic"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({...wz,bg:'room'},'s1')}</svg></div>`,'Hand-painted','A flat storybook drawing','big')}</div>${WP.has3D()?'':'<p class="hint">3D needs WebGL, which this browser doesn’t offer, so the painted tree will show here.</p>'}`;
  else if(wi===2)h=`<div class="opts c4" data-k="color">${WP.TC.map((t,i)=>op(t.k,wz.color,`<div class="pic tpv"><svg viewBox="70 150 460 600" aria-hidden="true">${WP.paintTree(t.k,wz.top||'star',{lo:1,pf:'tc'+i})}</svg></div>`,t.n)).join('')}</div>`;
- else if(wi===3)h=`<div class="opts c4" data-k="top">${WP.TOPS.map(t=>op(t.k,wz.top,`<div class="pic" style="background:rgba(0,0,0,.18)"><svg viewBox="-60 -60 120 120">${t.svg}</svg></div>`,t.n)).join('')}</div>`;
+ else if(wi===3){h=`<div class="opts c4" data-k="top">${WP.TOPS.map(t=>op(t.k,wz.top,`<div class="pic tpi" data-tk="${t.k}">${WP.topIcons[t.k]?`<img src="${WP.topIcons[t.k]}" alt="">`:`<svg viewBox="-60 -60 120 120">${t.svg}</svg>`}</div>`,t.n)).join('')}</div>`;
+  if(WP.has3D()&&!RM)setTimeout(()=>WP.makeTopIcons(WP.TOPS.map(t=>t.k),(k,src)=>{const b=document.querySelector(`#wBody .tpi[data-tk="${k}"]`);if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${src}" alt="">`}).catch(()=>{}),50)}
  else h=`<div class="opts c4" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))" data-k="bg">${WP.BGS.map(b=>op(b.k,wz.bg,`<div class="pic" style="aspect-ratio:3/4"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.bgSVG(b.k,'w'+b.k)}</svg></div>`,b.n)).join('')}</div>`;
  $('#wBody').innerHTML=h;
  if(wi===0){const i=$('#wName');i.oninput=()=>{wz.name=i.value;$('#wHint').textContent=ownerTitle(i.value||'Your name');$('#wNm').textContent=ownerTitle(i.value)};i.onkeydown=e=>{if(e.key==='Enter')$('#wNext').click()};if(matchMedia('(min-width:760px)').matches)i.focus()}

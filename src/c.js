@@ -72,7 +72,12 @@ function labelCanvas(text){return cv(320,80,(g)=>{g.font='700 44px "Plus Jakarta
 function tagCanvas(text){return cv(256,128,(g)=>{g.fillStyle='#fbf6ea';g.beginPath();g.moveTo(30,6);g.lineTo(250,6);g.lineTo(250,122);g.lineTo(30,122);g.lineTo(6,64);g.closePath();g.fill();g.fillStyle='#c9b893';g.beginPath();g.arc(30,64,7,0,7);g.fill();g.fillStyle='#8a7559';g.font='700 26px "Plus Jakarta Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('From',140,36);g.fillStyle='#7a1f2c';g.font='700 42px Caveat,cursive';g.fillText(text.length>11?text.slice(0,10)+'…':text,140,80)})}
 
 /* glossy rendered icons of the 3D ornaments, made once and kept */
-WP.icons={};let iconJob=null;
+WP.icons={};WP.topIcons={};let iconJob=null,topJob=null;
+WP.makeTopIcons=(kinds,onEach)=>{if(topJob)return topJob.then(()=>kinds.forEach(k=>WP.topIcons[k]&&onEach(k,WP.topIcons[k])));
+ topJob=(async()=>{await WP.load3D();const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:176px;height:176px;pointer-events:none';document.body.append(h);
+  const V=WP.create3D(h,{viewer:true,icon:true});V.spin(false);
+  try{for(const k of kinds){if(!WP.topIcons[k]){try{WP.topIcons[k]=V.snapTop(k)}catch(e){}}if(WP.topIcons[k])onEach(k,WP.topIcons[k]);await new Promise(r=>setTimeout(r,16))}}finally{V.dispose();h.remove()}})();
+ return topJob};
 WP.makeIcons=(kinds,onEach)=>{if(iconJob)return iconJob.then(()=>kinds.forEach(k=>WP.icons[k]&&onEach(k,WP.icons[k])));
  iconJob=(async()=>{await WP.load3D();const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:176px;height:176px;pointer-events:none';document.body.append(h);
   const V=WP.create3D(h,{viewer:true,icon:true});V.spin(false);
@@ -325,6 +330,9 @@ WP.create3D=(host,o={})=>{
  I.placed=()=>pend?{h3:+pend.userData.h.toFixed(4),a3:+(((pend.userData.a%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI).toFixed(4)}:null;
  I.set=t=>{buildTree(t)};
  I.snap=k=>{I.showOrn(k);ctr.update();renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png')};
+ I.snapTop=k=>{shadowCatch.visible=false;if(viewG){disposeTree(viewG);viewG=null}if(!treeG){treeG=new T.Group();world.add(treeG)}buildTop(k);const g=topG;treeG.remove(g);world.add(g);g.rotation.y=0;g.traverse(m=>{if(m.isSprite||m.isLight)m.visible=false});tame(g);
+  g.position.set(0,0,0);g.updateMatrixWorld(true);const b=new T.Box3();g.traverse(m=>{if(m.isMesh&&m.visible){m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))}});const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());const sc=.56/Math.max(sz.x,sz.y,.001);g.scale.setScalar(sc);g.position.set(-c.x*sc,-c.y*sc,-c.z*sc);
+  ctr.update();renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/png');disposeTree(g);topG=null;return url};
  let viewG=null;I.showOrn=k=>{shadowCatch.visible=false;if(viewG)disposeTree(viewG);viewG=new T.Group();const orn=makeOrn(k);viewG.add(orn);world.add(viewG);tame(viewG);{const b=new T.Box3();orn.traverse(m=>{if(m.isMesh&&m.visible&&m.parent.visible){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);b.union(bb)}});orn.updateMatrixWorld(true);b.makeEmpty();orn.traverse(m=>{if(m.isMesh&&m.visible&&m.parent.visible){const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);b.union(bb)}});const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());const sc=.56/Math.max(sz.x,sz.y,.001);orn.scale.setScalar(sc);orn.position.set(-c.x*sc,-c.y*sc,-c.z*sc)}if(!vis||!raf)I.start()};
  I.spin=on=>{ctr.autoRotate=!!on};
 
