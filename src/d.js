@@ -139,17 +139,21 @@ const accCode=()=>{const id=LS.get('wp3-me',null);return id&&id.uid?btoa(id.uid+
 async function saveTree(){const b=$('#wNext');b.disabled=true;b.textContent='Planting your tree…';
  try{let pub=wz.edit?myTree.pub:'';if(!pub&&CS){const k=await genKeys();pub=k.pub;await S.setKey({priv:k.priv});priv=k.priv}
   const t={name:String(wz.name).trim().slice(0,30),style:wz.style,color:wz.color,top:wz.top,bg:wz.bg,code:wz.edit?myTree.code:mkCode(),pub,at:Date.now()};
-  await S.save(t);LS.set('wp3-name',t.name);myTree=cleanTree({...t,owner:me.id});$('#mineBtn').hidden=false;sfx.hang();
+  await S.save(t);LS.set('wp3-name',t.name);LS.set('wp3-tree',t);myTree=cleanTree({...t,owner:me.id});$('#mineBtn').hidden=false;sfx.hang();
   const wasEdit=wz.edit;kill3();wP3=null;location.hash='tree-'+t.code;if(!wasEdit)setTimeout(openReady,500);else toast('Your tree is updated.')}
  catch(e){toast(e&&e.message&&e.message!=='Request failed'&&!/fetch|network/i.test(e.message)?e.message:'Your tree could not be saved. Check your connection and try again.',6000)}
  b.disabled=false;b.innerHTML=(wz.edit?'Save changes':'Save my tree')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 
 /* ---------- tree page ---------- */
 const isOwner=()=>cur&&cur.owner===me.id;
-function openTree(code){show('vTree');cur=null;wishes=[];gifts=[];$('#tName').textContent='Opening the tree…';$('#tCount').hidden=true;$('#scene').innerHTML='';$('#front').innerHTML='';$('#gifts').innerHTML='';$('#acts').hidden=true;$('#ownerActs').hidden=true;$('#tNote').textContent='';
+const healed={};function nf(){$('#vTree').classList.add('nf');$('#nfBox').hidden=false}
+function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfBox').hidden=true;cur=null;wishes=[];gifts=[];$('#tName').textContent='Opening the tree…';$('#tCount').hidden=true;$('#scene').innerHTML='';$('#front').innerHTML='';$('#gifts').innerHTML='';$('#acts').hidden=true;$('#ownerActs').hidden=true;$('#tNote').textContent='';
  let first=true;
  unsub.push(S.watchTree(code,t=>{if(t===undefined){$('#tName').textContent='This tree could not be loaded';return}
-  if(!t){$('#tName').textContent='We couldn’t find that tree';$('#tNote').innerHTML='Check the code, or <a href="#create">make your own tree</a>.';return}
+  if(!t){const mine=LS.get('wp3-tree',null);
+   if(mine&&mine.code===code&&me.web&&!healed[code]){healed[code]=1;S.save(mine).then(()=>{myTree=cleanTree({...mine,owner:me.id});openTree(code)}).catch(()=>nf());return}
+   return nf()}
+  $('#vTree').classList.remove('nf');$('#nfBox').hidden=true;
   const prev=cur;cur=cleanTree(t);if(first||!prev||prev.style!==cur.style||prev.color!==cur.color||prev.top!==cur.top||prev.bg!==cur.bg)drawTree(first);first=false;renderHead();if(wantCompose){wantCompose=false;openCompose()}}));
  unsub.push(S.watch('ornaments',code,l=>{wishes=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderWishes();renderHead()}));
  unsub.push(S.watch('gifts',code,l=>{gifts=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderGifts()}))}
@@ -347,7 +351,8 @@ async function boot(){
  if(!me.web&&window.claude&&window.claude.use){const timer=new Promise(r=>setTimeout(()=>r(null),10000));db=await Promise.race([window.claude.use('db').catch(()=>null),timer])}
  if(db){try{const user=await window.claude.use('user').catch(()=>null);const id=user?await user.id().catch(()=>null):null;const cw=user&&user.can?await user.can('data.write').catch(()=>null):null;
   if(id){me={id,canWrite:cw!==false,local:false};S=dbStore(db)}}catch(e){}}
- try{myTree=cleanTree(await S.mine());if(myTree)myTree.owner=me.id}catch(e){myTree=null}
+ try{myTree=cleanTree(await S.mine());if(myTree){myTree.owner=me.id;if(me.web)LS.set('wp3-tree',myTree)}}catch(e){myTree=null}
+ if(!myTree&&me.web){const lt=LS.get('wp3-tree',null);if(lt){S.save(lt).catch(()=>{});myTree=cleanTree({...lt,owner:me.id})}}
  $('#mineBtn').hidden=!myTree;ready=true;route()}
 $('#heroSvg').innerHTML=WP.miniScene({color:'green',top:'star',bg:'plain'},'h');boot();
 }

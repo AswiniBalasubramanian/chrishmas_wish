@@ -411,6 +411,12 @@ p{margin:0}
 .saveNote{color:var(--mute);font-size:14px;margin:12px auto 4px;max-width:30em}
 @media(max-height:700px){.chead{padding-top:12px}.cth{width:64px;height:64px}.cth.bgt{width:88px}}
 @media(min-width:900px){.cmain{max-width:760px}.cstage{grid-template-columns:64px minmax(0,1fr) 64px}}
+.nfBox{min-height:calc(100dvh - 160px);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:40px 20px}
+.nfBox svg{width:120px;height:120px;margin-bottom:6px}
+.nfBox h1{font-size:clamp(28px,5vw,40px)}
+.nfBox p{color:var(--mute);margin:0;max-width:30em}
+.nfActs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}.nfActs .btn{text-decoration:none}
+#vTree.nf .tv{display:none}
 @media(min-width:760px){.ov{align-items:center}.sheet{border-radius:26px;max-height:88vh}}
 @media(min-width:980px){
  .tv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:clamp(28px,4vw,64px);row-gap:22px}
@@ -498,6 +504,12 @@ p{margin:0}
 </section>
 
 <section class="view" id="vTree" hidden>
+ <div class="nfBox" id="nfBox" hidden>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)"/><path d="M60 22l20 30h-9l15 22h-10l14 20H30l14-20H34l15-22h-9z" fill="none" stroke="#f2c35b" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 6"/><rect x="55" y="94" width="10" height="10" rx="2" fill="#8a5a33"/></svg>
+  <h1 id="nfH">We couldn’t find that tree</h1>
+  <p id="nfP">The link may be wrong, or the tree was removed.</p>
+  <div class="nfActs"><a class="btn" href="#create">Make your own tree</a><a class="btn ghost" href="#">Back to home</a></div>
+ </div>
  <div class="tv">
   <div class="left">
    <div class="thead">
