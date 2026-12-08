@@ -71,6 +71,13 @@ function finialCanvas(){const rr=WP.mkR(53);return cv(256,512,(g,w,h)=>{const gr
 function labelCanvas(text){return cv(320,80,(g)=>{g.font='700 44px "Plus Jakarta Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=13;g.strokeStyle='rgba(10,20,16,.88)';g.strokeText(text,160,42);g.fillStyle='#fff';g.fillText(text,160,42)})}
 function tagCanvas(text){return cv(256,128,(g)=>{g.fillStyle='#fbf6ea';g.beginPath();g.moveTo(30,6);g.lineTo(250,6);g.lineTo(250,122);g.lineTo(30,122);g.lineTo(6,64);g.closePath();g.fill();g.fillStyle='#c9b893';g.beginPath();g.arc(30,64,7,0,7);g.fill();g.fillStyle='#8a7559';g.font='700 26px "Plus Jakarta Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('From',140,36);g.fillStyle='#7a1f2c';g.font='700 42px Caveat,cursive';g.fillText(text.length>11?text.slice(0,10)+'…':text,140,80)})}
 
+/* glossy rendered icons of the 3D ornaments, made once and kept */
+WP.icons={};let iconJob=null;
+WP.makeIcons=(kinds,onEach)=>{if(iconJob)return iconJob.then(()=>kinds.forEach(k=>WP.icons[k]&&onEach(k,WP.icons[k])));
+ iconJob=(async()=>{await WP.load3D();const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:176px;height:176px;pointer-events:none';document.body.append(h);
+  const V=WP.create3D(h,{viewer:true,icon:true});V.spin(false);
+  try{for(const k of kinds){if(!WP.icons[k]){WP.icons[k]=V.snap(k);}onEach(k,WP.icons[k]);await new Promise(r=>setTimeout(r,16))}}finally{V.dispose();h.remove()}})();
+ return iconJob};
 WP.create3D=(host,o={})=>{
  const T=THREE,I={};let alive=true;if(T.ColorManagement)T.ColorManagement.legacyMode=false;
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -206,7 +213,7 @@ WP.create3D=(host,o={})=>{
   else if(k==='cane'){loop.visible=false;g.children[0].visible=false;const st=tex(stripeCanvas());st.wrapS=st.wrapT=T.RepeatWrapping;st.repeat.set(9,1);const cu=new T.CurvePath();cu.add(new T.LineCurve3(new T.Vector3(.08,-.5,0),new T.Vector3(.08,-.08,0)));cu.add(new T.CubicBezierCurve3(new T.Vector3(.08,-.08,0),new T.Vector3(.08,.06,0),new T.Vector3(-.12,.06,0),new T.Vector3(-.12,-.08,0)));add(new T.Mesh(new T.TubeGeometry(cu,64,.034,14),phy({map:st,roughness:.25,clearcoat:1})),0,-.02);add(new T.Mesh(new T.SphereGeometry(.034,14,10),phy({color:0xfffaf3,roughness:.25,clearcoat:1})),.08,-.52);add(new T.Mesh(new T.SphereGeometry(.034,14,10),phy({color:0xfffaf3,roughness:.25,clearcoat:1})),-.12,-.1)}
   else if(k==='ginger'){loop.visible=false;g.children[0].visible=false;const m=std({color:0xa65c27,roughness:.8});const ic=std({color:0xffffff,roughness:.5});
    const head=add(new T.Mesh(new T.SphereGeometry(.085,28,20),m),0,-.1);head.scale.z=.45;const body=add(new T.Mesh(new T.CapsuleGeometry(.075,.11,8,20),m),0,-.27);body.scale.z=.45;
-   for(const sd of[-1,1]){const a=add(new T.Mesh(new T.CapsuleGeometry(.032,.1,6,12),m),sd*.11,-.23);a.rotation.z=sd*1.2;a.scale.z=.55;const l=add(new T.Mesh(new T.CapsuleGeometry(.036,.11,6,12),m),sd*.055,-.42);l.rotation.z=sd*.35;l.scale.z=.55;add(new T.Mesh(new T.SphereGeometry(.011,8,6),std({color:0x2a1408})),sd*.03,-.09,.04);for(const dy of[0,.02])add(new T.Mesh(new T.BoxGeometry(.035,.007,.006),ic),sd*.15,-.25+dy,.02).rotation.z=sd*1.2}
+   for(const sd of[-1,1]){const a=add(new T.Mesh(new T.CapsuleGeometry(.032,.1,6,12),m),sd*.11,-.23);a.rotation.z=sd*1.2;a.scale.z=.55;const l=add(new T.Mesh(new T.CapsuleGeometry(.036,.11,6,12),m),sd*.055,-.42);l.rotation.z=sd*.35;l.scale.z=.55;add(new T.Mesh(new T.SphereGeometry(.011,8,6),std({color:0x2a1408})),sd*.03,-.09,.04);{const ch=add(new T.Mesh(new T.SphereGeometry(.014,12,8),std({color:0xff8f9c,roughness:.9,transparent:true,opacity:.7})),sd*.05,-.115,.036);ch.scale.set(1,.6,.3)}for(const dy of[0,.02])add(new T.Mesh(new T.BoxGeometry(.035,.007,.006),ic),sd*.15,-.25+dy,.02).rotation.z=sd*1.2}
    const sm=add(new T.Mesh(new T.TorusGeometry(.03,.006,6,16,Math.PI),ic),0,-.12,.04);sm.rotation.z=Math.PI;
    [[-.24,0xd0283e],[-.29,0x2f8f5b],[-.34,0xd0283e]].forEach(([y,c])=>add(new T.Mesh(new T.SphereGeometry(.014,10,8),phy({color:c,roughness:.2,clearcoat:1})),0,y,.034));
    const tw=new T.Mesh(new T.TorusGeometry(.025,.005,8,16),std({color:0xd0283e}));tw.position.y=-.005;g.add(tw)}
@@ -253,10 +260,10 @@ WP.create3D=(host,o={})=>{
    const bl=add(new T.Mesh(bellGeo(.16),gold()),-.045,-.115,.065);bl.material.side=T.DoubleSide;add(new T.Mesh(new T.SphereGeometry(.007,8,6),gold()),-.045,-.14,.065)}
   else if(k==='snowman'){g.children[0].visible=false;const w=std({color:0xf8f9fb,roughness:.85});const b=add(new T.Mesh(new T.SphereGeometry(.13,32,24),w),0,-.34);const hd=add(new T.Mesh(new T.SphereGeometry(.095,32,24),w),0,-.15);
    const blk=std({color:0x1d1d1d,roughness:.5});add(new T.Mesh(new T.CylinderGeometry(.11,.11,.012,32),blk),0,-.07);add(new T.Mesh(new T.CylinderGeometry(.065,.07,.1,32),blk),0,-.015);const band=add(new T.Mesh(new T.CylinderGeometry(.071,.071,.02,32),satin(0xc8283c)),0,-.05);
-   for(const sd of[-1,1])add(new T.Mesh(new T.SphereGeometry(.011,10,8),blk),sd*.032,-.13,.085);const nose=add(new T.Mesh(new T.ConeGeometry(.014,.08,12),std({color:0xe0782c,roughness:.6})),0,-.155,.12);nose.rotation.x=Math.PI/2;
+   for(const sd of[-1,1]){add(new T.Mesh(new T.SphereGeometry(.013,12,10),phy({color:0x151515,roughness:.1,clearcoat:1})),sd*.033,-.135,.085);add(new T.Mesh(new T.SphereGeometry(.004,8,6),std({color:0xffffff,emissive:0xffffff,emissiveIntensity:.8})),sd*.033+.004,-.13,.097);const ch=add(new T.Mesh(new T.SphereGeometry(.018,14,10),std({color:0xff8f9c,roughness:.9,transparent:true,opacity:.75})),sd*.058,-.165,.072);ch.scale.set(1,.6,.3);ch.lookAt(sd*.2,-.165,.5)}for(let i=0;i<5;i++){const a=-.5+i*.25;add(new T.Mesh(new T.SphereGeometry(.0055,8,6),blk),Math.sin(a)*.035,-.19-Math.cos(a)*.008,.087)}{const hl=std({color:0x2f8f5b,roughness:.45});for(const sd of[-1,1]){const l=add(new T.Mesh(new T.SphereGeometry(.022,12,8),hl),.045+sd*.018,-.03,.06);l.scale.set(1.4,.45,.35);l.rotation.z=sd*.5}for(const [x,y] of[[.04,-.035],[.05,-.028]])add(new T.Mesh(new T.SphereGeometry(.009,10,8),phy({color:0xd0102e,clearcoat:1,roughness:.08})),x,y,.07)}const nose=add(new T.Mesh(new T.ConeGeometry(.014,.08,12),std({color:0xe0782c,roughness:.6})),0,-.155,.12);nose.rotation.x=Math.PI/2;
    const sc=add(new T.Mesh(new T.TorusGeometry(.085,.022,10,32),phy({color:0xc8283c,roughness:.9,sheen:.6,sheenColor:new T.Color(0xff8a96)})),0,-.225);sc.rotation.x=Math.PI/2+.15;const tl=add(new T.Mesh(new T.BoxGeometry(.04,.11,.018),sc.material),.05,-.29,.09);tl.rotation.z=-.3;
    [-.3,-.36,-.42].forEach(y=>add(new T.Mesh(new T.SphereGeometry(.012,10,8),blk),0,y,Math.sqrt(Math.max(0,.13*.13-(y+.34)**2))+.004));
-   for(const sd of[-1,1]){const arm=add(new T.Mesh(new T.CylinderGeometry(.006,.008,.16,6),std({color:0x5a3a22})),sd*.17,-.3);arm.rotation.z=sd*1.0}}
+   for(const sd of[-1,1]){const arm=add(new T.Mesh(new T.CylinderGeometry(.006,.008,.12,6),std({color:0x5a3a22})),sd*.15,-.29);arm.rotation.z=sd*.85}}
   else if(k==='wreath'){g.children[0].visible=false;add(new T.Mesh(new T.TorusGeometry(.13,.04,12,40),std({color:0x123d27,roughness:1})),0,-.2);const lg=new T.SphereGeometry(.04,10,6);const l1=std({color:0x2f8f5b,roughness:.55}),l2=std({color:0x1f6b45,roughness:.55});
    for(let i=0;i<54;i++){const a=i/54*Math.PI*2,r=.13+(i%3-1)*.03;const l=add(new T.Mesh(lg,i%2?l1:l2),Math.cos(a)*r,-.2+Math.sin(a)*r,(i%3-1)*.015+.02);l.scale.set(1.3,.42,.25);l.rotation.z=a+.9+(i%2)*.4}
    const br=phy({color:0xd0283e,roughness:.12,clearcoat:1});for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2,r=.13+((i*7)%3-1)*.035;add(new T.Mesh(new T.SphereGeometry(.014,10,8),br),Math.cos(a)*r,-.2+Math.sin(a)*r,.05)}
@@ -295,7 +302,7 @@ WP.create3D=(host,o={})=>{
  /* ---------- framing ---------- */
  let fit={d:16,ty:3};const floorV=o.floorV||.863;
  function resize(){const w=host.clientWidth||300,h=host.clientHeight||400;renderer.setSize(w,h,false);cam.aspect=w/h;
-  if(o.viewer){const tf=Math.tan(cam.fov*Math.PI/360);const d=.36/tf/Math.min(1,cam.aspect);cam.near=.05;cam.updateProjectionMatrix();ctr.target.set(0,0,0);const az=ctr.getAzimuthalAngle?ctr.getAzimuthalAngle():0;cam.position.set(Math.sin(az)*d,.12,Math.cos(az)*d);ctr.minDistance=d*.9;ctr.maxDistance=d*1.1;ctr.update();return}
+  if(o.viewer){const tf=Math.tan(cam.fov*Math.PI/360);const d=(o.icon?.31:.36)/tf/Math.min(1,cam.aspect);cam.near=.05;cam.updateProjectionMatrix();ctr.target.set(0,0,0);const az=ctr.getAzimuthalAngle?ctr.getAzimuthalAngle():0;cam.position.set(Math.sin(az)*d,.12,Math.cos(az)*d);ctr.minDistance=d*.9;ctr.maxDistance=d*1.1;ctr.update();return}
   const tf=Math.tan(cam.fov*Math.PI/360);const k=(floorV-.5)*2;const hh=Math.max(7.8/(1+k),3.5/(cam.aspect));const d=hh/tf;const ty=k*hh;
   cam.near=.1;cam.updateProjectionMatrix();
   const az=ctr.getAzimuthalAngle?ctr.getAzimuthalAngle():0;fit={d,ty};ctr.target.set(0,ty,0);cam.position.set(Math.sin(az)*d,ty+.9,Math.cos(az)*d);ctr.minDistance=d*.78;ctr.maxDistance=d*1.12;ctr.update()}
@@ -317,7 +324,8 @@ WP.create3D=(host,o={})=>{
   const az=Math.atan2(cam.position.x,cam.position.z);pend.userData={h:.5,a:az,kind:'pend'};pend.position.copy(posOn(.5,az,.12));tame(pend);wishG.add(pend)};
  I.placed=()=>pend?{h3:+pend.userData.h.toFixed(4),a3:+(((pend.userData.a%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI).toFixed(4)}:null;
  I.set=t=>{buildTree(t)};
- let viewG=null;I.showOrn=k=>{shadowCatch.visible=false;if(viewG)disposeTree(viewG);viewG=new T.Group();const orn=makeOrn(k);orn.position.y=.24;viewG.add(orn);world.add(viewG);tame(viewG);if(!vis||!raf)I.start()};
+ I.snap=k=>{I.showOrn(k);ctr.update();renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png')};
+ let viewG=null;I.showOrn=k=>{shadowCatch.visible=false;if(viewG)disposeTree(viewG);viewG=new T.Group();const orn=makeOrn(k);viewG.add(orn);world.add(viewG);tame(viewG);{const b=new T.Box3();orn.traverse(m=>{if(m.isMesh&&m.visible&&m.parent.visible){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);b.union(bb)}});orn.updateMatrixWorld(true);b.makeEmpty();orn.traverse(m=>{if(m.isMesh&&m.visible&&m.parent.visible){const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);b.union(bb)}});const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());const sc=.56/Math.max(sz.x,sz.y,.001);orn.scale.setScalar(sc);orn.position.set(-c.x*sc,-c.y*sc,-c.z*sc)}if(!vis||!raf)I.start()};
  I.spin=on=>{ctr.autoRotate=!!on};
 
  /* ---------- loop ---------- */

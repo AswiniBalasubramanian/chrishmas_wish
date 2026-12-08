@@ -280,16 +280,21 @@ p{margin:0}
 .wpage .tog input{background:rgba(255,255,255,.18)}
 .wpage .tog input:checked{background:#2e8b57}
 .ostage{position:relative;height:clamp(190px,30dvh,280px);display:grid;place-items:center;margin-top:4px}
-.ostage .o3{position:absolute;inset:0}
+.ostage .o3{position:absolute;inset:0}.o3 canvas{display:block;width:100%!important;height:100%!important}
 .ostage svg{width:150px;height:150px}
 .ostage.has3 svg{visibility:hidden}
 .oname{text-align:center;margin:0 0 4px;font-size:22px}
 .osub{text-align:center;color:var(--mute);font-size:14px;margin:0 0 18px}
-.wpage .orns{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
-.wpage .orn{background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:12px;padding:10px 2px 8px;border-radius:18px;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,background .2s}
+.ogrp{margin:0 0 22px}.ogrp h4{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--gold)}.ogrp h4 small{font-size:14px;font-weight:500;color:var(--mute)}
+.wpage .orns{display:flex;flex-direction:column}
+.orow{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}.orow::-webkit-scrollbar{display:none}
+@media(min-width:640px){.orow{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));overflow:visible}}
+.wpage .orn{aspect-ratio:1;place-items:center;scroll-snap-align:start;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:var(--mute);font-size:0;padding:6px;border-radius:24px;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,background .2s}
 .wpage .orn:active{transform:scale(.97)}
 .wpage .orn[aria-pressed=true]{border-color:var(--gold);background:rgba(242,195,91,.1);color:var(--ink)}
-.wpage .orn svg{width:46px;height:46px}
+.wpage .orn svg,.wpage .orn img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.wpage .orn img{width:84px;height:84px}
+.wpage .orn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--gold),0 0 0 3px rgba(242,195,91,.15)}
 .review{margin-top:8px}
 .review .badge{position:absolute;top:-30px;right:12px;width:78px;height:82px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3));animation:sway 5s ease-in-out infinite;transform-origin:50% 0}
 .review .body{min-height:120px}

@@ -193,7 +193,11 @@ $('#cHide').onchange=()=>{draft.hide=$('#cHide').checked;hints()};$('#cOpen').on
 $('#inspBtn').onclick=()=>{inspI=(inspI+1)%INSP.length;$('#cText').value=draft.text=INSP[inspI];upd();sfx.tap()};
 $('#cNext').onclick=()=>{if(cs===1){if(!draft.text.trim())return;if(!draft.from.trim()&&!draft.hide){toast('Add your name, or turn on Hide my name.');$('#cFrom').focus();return}cStep(2)}else if(cs===2)cStep(3);else sendWish()};
 $('#cBack').onclick=()=>{if(cs>1)cStep(cs-1);else{closeAll()}};
-function renderOrns(){$('#orns').innerHTML=WP.ORN.map(o=>`<button type="button" class="orn" data-k="${o.k}" aria-pressed="${o.k===draft.orn}"><svg viewBox="-24 -24 48 48" aria-hidden="true">${o.svg}</svg>${o.n}</button>`).join('');prevO();orn3()}
+const OGRP=[['Classic','Glass baubles and bells',['red','gold','blue','silver','bell','drop','finial','star']],['Cosy','Felt, wood and sweets',['heart','ginger','cane','stocking','gift','cone','wreath']],['Friends','Little winter characters',['snowman','owl','flake']]];
+function renderOrns(){const tile=k=>{const o=WP.OM[k];if(!o)return'';const ic=WP.icons[k];return`<button type="button" class="orn" data-k="${k}" aria-pressed="${k===draft.orn}" aria-label="${esc(o.n)}" title="${esc(o.n)}">${ic?`<img src="${ic}" alt="">`:`<svg viewBox="-24 -24 48 48" aria-hidden="true">${o.svg}</svg>`}</button>`};
+ const seen=new Set(OGRP.flatMap(g=>g[2]));const rest=WP.ORN.map(o=>o.k).filter(k=>!seen.has(k));
+ $('#orns').innerHTML=OGRP.map(([t,sub,ks],i)=>`<section class="ogrp"><h4>${t}<small>${sub}</small></h4><div class="orow">${ks.concat(i===OGRP.length-1?rest:[]).map(tile).join('')}</div></section>`).join('');prevO();orn3();
+ if(WP.has3D()&&!RM)WP.makeIcons(WP.ORN.map(o=>o.k),(k,src)=>{const b=document.querySelector(`#orns .orn[data-k="${k}"]`);if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${src}" alt="">`}).catch(()=>{})}
 function prevO(){const o=WP.OM[draft.orn];$('#cPrevSvg').innerHTML=o.svg;$('#cPrevName').textContent=o.n;if(OV3)OV3.showOrn(draft.orn)}
 $('#orns').onclick=e=>{const b=e.target.closest('.orn');if(!b)return;draft.orn=b.dataset.k;$$('#orns .orn').forEach(x=>x.setAttribute('aria-pressed',x===b));prevO();sfx.tap()};
 $('#wishBtn').onclick=()=>{actx();openCompose()};
