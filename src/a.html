@@ -8,32 +8,32 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE warm, festive and cosy: Christmas Eve, friends writing to friends
    IDEA a hand-painted pine you grow yourself, where every wish is a letter tied on as an ornament
    PICTURE the tree, large and finely painted (or a real 3D tree you can spin), on its chosen backdrop
    COLOUR deep night pine for the ground, candle gold for light, berry red for the main action, letter-paper cream for writing
-   TYPE Fraunces for names and titles, Nunito Sans for the interface, Caveat for handwriting
+   TYPE Plus Jakarta Sans for everything, Caveat only for handwritten letters
    LAYOUT phone: title, tree, actions docked low, sections below; laptop: tree on the left at full height, panel on the right */
 :root{color-scheme:dark;--bg:#0b1d17;--bg2:#10281f;--card:#132f25;--ink:#f7f1e5;--mute:#b9c9bf;--line:rgba(255,255,255,.13);--berry:#d0364a;--berry2:#e14b5f;--gold:#f2c35b;--paper:#fbf6ea;--pink:#3b2a1b;--pmute:#8a7559}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{scroll-padding-top:72px}
-body{background:radial-gradient(1200px 600px at 70% -10%,#1d4334 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 'Nunito Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 600px at 70% -10%,#1d4334 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--gold)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}main,.foot{position:relative;z-index:1}
 .top{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:8px;padding:10px max(16px,4vw);background:rgba(11,29,23,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:9px;font:700 19px/1 Fraunces,Georgia,serif;margin-right:auto;text-decoration:none;color:var(--ink)}
+.brand{display:flex;align-items:center;gap:9px;font:700 19px/1 'Plus Jakarta Sans',system-ui,sans-serif;margin-right:auto;text-decoration:none;color:var(--ink)}
 .brand svg{width:30px;height:30px}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:15px;font-weight:700;text-decoration:none;color:var(--ink)}
 .ib:hover{background:rgba(255,255,255,.1)}
 .ib svg{width:20px;height:20px;flex:none}
 .ib[aria-pressed=false] .on,.ib[aria-pressed=true] .off{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:16px;border:0;background:var(--berry);color:#fff;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(208,54,74,.32),inset 0 1px 0 rgba(255,255,255,.25);text-decoration:none;transition:transform .15s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:16px;border:0;background:var(--berry);color:#fff;font-weight:800;font-size:17px;box-shadow:0 10px 24px -10px rgba(208,54,74,.7),inset 0 1px 0 rgba(255,255,255,.22);text-decoration:none;letter-spacing:-.01em;transition:transform .25s cubic-bezier(.16,1,.3,1),background .2s}
 .btn:hover{background:var(--berry2)}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{background:#5a3a40;color:#cdb1b6;box-shadow:none;cursor:not-allowed}
@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 .btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
 .btn.ghost:hover{background:rgba(255,255,255,.12)}
 .btn.wide{width:100%}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:700;letter-spacing:-.028em;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,5.2vw,52px);line-height:1.05}
 h2{font-size:clamp(24px,3vw,30px);line-height:1.15}
 h3{font-size:19px;line-height:1.25}
@@ -59,7 +59,7 @@ p{margin:0}
 .heroArt{position:relative;aspect-ratio:600/760;max-height:76vh;width:100%;margin:0 auto;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
 .heroArt svg{position:absolute;inset:0;width:100%;height:100%}
 .code{display:flex;gap:8px;margin-top:28px;max-width:420px}
-.code input{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 17px 'Nunito Sans',sans-serif;padding:0 14px;letter-spacing:.06em;text-transform:uppercase}
+.code input{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 17px 'Plus Jakarta Sans',system-ui,sans-serif;padding:0 14px;letter-spacing:.06em;text-transform:uppercase}
 .code input::placeholder{letter-spacing:0;text-transform:none;font-weight:400;color:#8ea596}
 .sec{margin-top:clamp(48px,7vw,88px)}
 .sec>h2{margin-bottom:6px}
@@ -69,7 +69,7 @@ p{margin:0}
 .tcard:hover{border-color:rgba(242,195,91,.55)}
 .tcard .th{aspect-ratio:600/760;border-radius:12px;overflow:hidden;position:relative}
 .tcard .th svg{position:absolute;inset:0;width:100%;height:100%}
-.tcard b{font:600 17px/1.2 Fraunces,serif;padding:0 4px}
+.tcard b{font:600 17px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;padding:0 4px}
 .tcard span{font-size:14px;color:var(--mute);padding:0 4px;margin-top:-6px}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
 .how div{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
@@ -79,7 +79,7 @@ p{margin:0}
 .wiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .wprev{position:sticky;top:84px;aspect-ratio:600/760;max-height:calc(100vh - 110px);width:100%;margin:0 auto;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 0 1px var(--line)}
 .wprev>svg,.wprev>.t3{position:absolute;inset:0;width:100%;height:100%}
-.wprev .nm{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 18px!important;background:linear-gradient(transparent,rgba(8,14,10,.72));text-align:center;font:600 26px/1.1 Fraunces,serif;text-shadow:0 2px 14px rgba(0,0,0,.6);pointer-events:none;padding:0 16px}
+.wprev .nm{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 18px!important;background:linear-gradient(transparent,rgba(8,14,10,.72));text-align:center;font:600 26px/1.1 'Plus Jakarta Sans',system-ui,sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.6);pointer-events:none;padding:0 16px}
 .wbox{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,3vw,32px)}
 .prog{display:flex;gap:6px;margin-bottom:10px}
 .prog i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
@@ -87,7 +87,7 @@ p{margin:0}
 .stepN{font-size:14px;font-weight:800;color:var(--gold)}
 .wbox h2{margin:4px 0 6px}
 .wbox .sub{color:var(--mute);margin-bottom:20px}
-.field{display:block;width:100%;min-height:56px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:600 20px 'Nunito Sans',sans-serif;padding:0 16px}
+.field{display:block;width:100%;min-height:56px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:600 20px 'Plus Jakarta Sans',system-ui,sans-serif;padding:0 16px}
 .hint{font-size:14px;color:var(--mute);margin-top:8px}
 .opts{display:grid;gap:12px}
 .opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -130,7 +130,7 @@ p{margin:0}
 .gc small{color:var(--mute);font-weight:400;font-size:13px}
 .empty{padding:22px;border-radius:20px;border:1px dashed rgba(255,255,255,.22);color:var(--mute);text-align:center}
 .days{display:flex;align-items:baseline;gap:10px;margin:4px 0 18px;color:var(--mute)}
-.days b{font:700 40px/1 Fraunces,serif;color:var(--gold)}
+.days b{font:700 40px/1 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--gold)}
 .fun{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--ink);text-decoration:none}
 .fc:hover{border-color:rgba(242,195,91,.5)}
@@ -145,7 +145,7 @@ p{margin:0}
 .it:focus-visible .hit{stroke:var(--gold);stroke-width:2;stroke-dasharray:4 4}
 .swy{animation:sway 5s ease-in-out infinite;transform-origin:0 -30px}
 .it.new .dp{animation:drop .8s cubic-bezier(.2,.9,.3,1.3) both}
-.lab{font:800 21px 'Nunito Sans',sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(10,20,16,.85);stroke-width:6px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+.lab{font:800 21px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(10,20,16,.85);stroke-width:6px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
 .pend{cursor:grab}
 .pend .ring{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:5 6;animation:spin 6s linear infinite;transform-origin:0 0}
 .pend.out{opacity:.45}
@@ -178,7 +178,7 @@ p{margin:0}
 .chip svg{width:16px;height:16px}
 .wc{font-size:13px;color:var(--pmute)}
 .lab2{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
-.inp{display:block;width:100%;min-height:50px;border-radius:14px;border:1px solid #e2d3b4;background:#fff;color:#2e2218;font:600 17px 'Nunito Sans',sans-serif;padding:0 14px}
+.inp{display:block;width:100%;min-height:50px;border-radius:14px;border:1px solid #e2d3b4;background:#fff;color:#2e2218;font:600 17px 'Plus Jakarta Sans',system-ui,sans-serif;padding:0 14px}
 .inp.hand{font:700 24px Caveat,cursive}
 .tog{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ece2cc;cursor:pointer}
 .tog:last-of-type{border-bottom:0}
@@ -196,7 +196,7 @@ p{margin:0}
 .orn[aria-pressed=true]{border-color:var(--berry);background:#fff}
 .oprev{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:#f3ead6;margin-bottom:14px}
 .oprev svg{width:72px;height:72px;flex:none}
-.oprev b{font:600 20px Fraunces,serif;display:block}
+.oprev b{font:600 20px 'Plus Jakarta Sans',system-ui,sans-serif;display:block}
 .oprev span{font-size:14px;color:var(--pmute)}
 .body{font:500 25px/34px Caveat,cursive;color:#2e2218;white-space:pre-wrap;overflow-wrap:anywhere}
 .from{font:700 26px Caveat,cursive;text-align:right;margin-top:10px;color:#7a1f2c}
@@ -208,7 +208,7 @@ p{margin:0}
 .btn.line{background:transparent;color:#8a2131;border:1.5px solid #e2c8c0;box-shadow:none}
 .btn.line:hover{background:#fff2ef}
 .link{display:flex;gap:8px;margin-top:6px}
-.link input{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:600 15px 'Nunito Sans',sans-serif;padding:0 12px}
+.link input{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:600 15px 'Plus Jakarta Sans',system-ui,sans-serif;padding:0 12px}
 .link .btn{margin:0;min-height:50px;padding:0 16px;font-size:16px}
 .soc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
 .soc a,.soc button{display:grid;justify-items:center;gap:6px;padding:10px 2px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
@@ -216,7 +216,7 @@ p{margin:0}
 .soc i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
 .soc svg{width:22px;height:22px}
 .tcode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(242,195,91,.1);border:1px solid rgba(242,195,91,.35)}
-.tcode b{font:700 26px/1 Fraunces,serif;letter-spacing:.12em;color:var(--gold)}
+.tcode b{font:700 26px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.12em;color:var(--gold)}
 .tcode span{font-size:14px;color:var(--mute)}
 .ready{display:grid;justify-items:center;text-align:center;gap:6px;margin:-4px 0 18px}
 .ready svg{width:120px;height:150px}
@@ -228,6 +228,81 @@ p{margin:0}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;z-index:60;background:#fbf6ea;color:#2e2218;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:.3s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @keyframes fade{from{opacity:0}}
+/* ---------- invitation (friend's first screen) ---------- */
+.inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center;min-height:calc(100dvh - 160px)}
+.inv h1{font-size:clamp(34px,5vw,56px);line-height:1.02}
+.inv h1 em{font-style:normal;color:var(--gold)}
+.inv .lead{font-size:18px;color:var(--mute);margin:18px 0 26px;max-width:32em;line-height:1.6}
+.iMeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px}
+.iMeta .cnt{margin:0}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.pill svg{width:18px;height:18px}
+.pill .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.pill .eq i{width:3px;height:4px;border-radius:2px;background:var(--gold)}
+.pill[aria-pressed=true] .eq i{animation:eq .9s ease-in-out infinite}
+.pill[aria-pressed=true] .eq i:nth-child(2){animation-delay:-.3s}.pill[aria-pressed=true] .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.iActs{display:grid;gap:12px;max-width:420px}
+.lnk{background:none;border:0;color:var(--mute);font-weight:700;font-size:16px;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.3)}
+.lnk:hover{color:var(--ink)}
+.invArt{position:relative;aspect-ratio:600/760;max-height:78vh;width:100%;margin:0 auto;border-radius:32px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px var(--line)}
+.invArt>svg{position:absolute;inset:0;width:100%;height:100%}
+.invArt .t3{position:absolute;inset:0}
+.invArt .tag{position:absolute;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(10,22,18,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);font-size:14px;font-weight:700}
+.invArt .tag i{width:8px;height:8px;border-radius:50%;background:#5fd08e;box-shadow:0 0 0 4px rgba(95,208,142,.18)}
+.rise>*{animation:rise .7s cubic-bezier(.16,1,.3,1) both}
+.rise>*:nth-child(2){animation-delay:.06s}.rise>*:nth-child(3){animation-delay:.12s}.rise>*:nth-child(4){animation-delay:.18s}.rise>*:nth-child(5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:860px){.inv{grid-template-columns:minmax(0,1fr);min-height:0;gap:22px}.inv .invTxt{display:contents}.inv .eyebrow{order:1;margin-bottom:-12px}.inv h1{order:2}.inv .lead{order:3;margin:-8px 0 0;font-size:16px}.invArt{order:4;width:min(100%,calc(56dvh * 600 / 760))}.iMeta{order:5;margin:0;justify-content:center}.iActs{order:6;max-width:none;position:sticky;bottom:10px;z-index:5;padding:10px;border-radius:24px;background:rgba(11,29,23,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line)}.iActs .lnk{min-height:36px}}
+/* ---------- wish page: write, choose, review ---------- */
+.ov.page{background:var(--bg);align-items:stretch;justify-items:stretch;animation:fade .25s}
+.wpage{width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:0;display:flex;flex-direction:column;background:radial-gradient(900px 500px at 80% -10%,#1d4334 0,transparent 60%),var(--bg);color:var(--ink);box-shadow:none;animation:none}
+.phd,.pprog,.pbody>div,.pfoot{width:min(600px,100%);margin:0 auto;padding-left:20px;padding-right:20px}
+.phd{display:flex;align-items:center;gap:8px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:4px}
+.phd h2{flex:1;text-align:center;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpage .x{background:rgba(255,255,255,.07);color:var(--ink)}
+.pprog{display:flex;align-items:center;justify-content:center;gap:12px;padding-bottom:10px}
+.pprog .bars{display:flex;gap:6px}
+.pprog .bars i{width:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.14);transition:background .4s}
+.pprog .bars i.on{background:var(--gold)}
+.pprog span{font-size:14px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.pbody{flex:1;overflow:auto;padding:8px 0 20px}
+.pfoot{padding-top:12px;padding-bottom:max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(11,29,23,.9)}
+.pfoot .btn{margin:0}
+.toChip{display:flex;width:max-content;max-width:100%;margin:6px auto 18px;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--ink)}
+.toChip svg{width:18px;height:18px;flex:none}
+.wpage .letter{box-shadow:0 24px 50px -24px rgba(0,0,0,.6)}
+.wpage .lab2{color:var(--mute)}
+.wpage .inp{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink)}
+.wpage .inp::placeholder{color:rgba(255,255,255,.35)}
+.wpage .tog{border-color:var(--line)}
+.wpage .tog small{color:var(--mute)}
+.wpage .tog input{background:rgba(255,255,255,.18)}
+.wpage .tog input:checked{background:#2e8b57}
+.ostage{position:relative;height:clamp(190px,30dvh,280px);display:grid;place-items:center;margin-top:4px}
+.ostage .o3{position:absolute;inset:0}
+.ostage svg{width:150px;height:150px}
+.ostage.has3 svg{visibility:hidden}
+.oname{text-align:center;margin:0 0 4px;font-size:22px}
+.osub{text-align:center;color:var(--mute);font-size:14px;margin:0 0 18px}
+.wpage .orns{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.wpage .orn{background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:12px;padding:10px 2px 8px;border-radius:18px;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,background .2s}
+.wpage .orn:active{transform:scale(.97)}
+.wpage .orn[aria-pressed=true]{border-color:var(--gold);background:rgba(242,195,91,.1);color:var(--ink)}
+.wpage .orn svg{width:46px;height:46px}
+.review{margin-top:8px}
+.review .badge{position:absolute;top:-30px;right:12px;width:78px;height:82px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3));animation:sway 5s ease-in-out infinite;transform-origin:50% 0}
+.review .body{min-height:120px}
+.rvChips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.pchip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink);max-width:100%}
+.pchip svg{width:16px;height:16px;flex:none;opacity:.8}
+.rvEdit{display:block;margin:4px auto 0}
+.done{text-align:center}
+.done .doneArt{width:110px;height:110px;margin:0 auto 6px;animation:sway 5s ease-in-out infinite;transform-origin:50% 0}
+.done h2{font-size:28px;margin-bottom:8px}
+.done p{color:var(--mute);margin:0 auto 6px;max-width:30em}
+.done .lnk{margin-top:6px}
+
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @media(min-width:760px){.ov{align-items:center}.sheet{border-radius:26px;max-height:88vh}}
 @media(min-width:980px){
@@ -299,6 +374,19 @@ p{margin:0}
  </div>
 </section>
 
+<section class="view" id="vInvite" hidden>
+ <div class="inv">
+  <div class="invTxt rise">
+   <div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 8l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>You're invited</div>
+   <h1 id="iTitle">Opening the invitation</h1>
+   <p class="lead" id="iLead">One moment while the tree loads.</p>
+   <div class="iMeta"><div class="cnt" id="iCount"><i></i><span>Counting wishes</span></div><button class="pill" type="button" id="iMus" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Play music</span></button></div>
+   <div class="iActs"><button class="btn wide" type="button" id="iWish">Leave a wish<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lnk" type="button" id="iView">Just look at the tree</button></div>
+  </div>
+  <div class="invArt"><svg id="iSvg" viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="t3" id="iT3"></div><div class="tag"><i></i><span id="iTag">Live tree</span></div></div>
+ </div>
+</section>
+
 <section class="view" id="vTree" hidden>
  <div class="tv">
   <div class="left">
@@ -338,9 +426,12 @@ p{margin:0}
 </main>
 <p class="foot">Wishing Pine. Made for the season.</p>
 
-<div class="ov" id="compose" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle">
- <div class="shd"><button class="x" type="button" id="cBack" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="cTitle">Leave a wish</h2><div class="steps"><i class="on"></i><i></i></div><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+<div class="ov page" id="compose" hidden><div class="sheet wpage" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+ <div class="phd"><button class="x" type="button" id="cBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="cTitle">A wish</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+ <div class="pprog"><div class="bars steps"><i class="on"></i><i></i><i></i></div><span id="cStepN">1 / 3</span></div>
+ <div class="pbody">
  <div id="cStep1">
+  <div class="toChip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l4.5 6.5H14l5 6.5h-3.5L20 20H4l4.5-4.5H5L10 9H7.5z" fill="#3aa56d"/><rect x="11" y="20" width="2" height="2.5" fill="#8a5a33"/></svg><span class="toName">To the tree</span></div>
   <div class="letter"><div class="dear" id="cDear">Dear friend,</div><textarea id="cText" maxlength="1000" placeholder="Write your wish here…" aria-label="Your wish"></textarea>
    <div class="lfoot"><button class="chip" type="button" id="inspBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.3L21 9l-5 4.3L17.6 20 12 16.6 6.4 20 8 13.3 3 9l6.4-.7z" fill="#e0a23a"/></svg>Find inspiration</button><span class="wc" id="cCount">0/1000</span></div></div>
   <label class="lab2" for="cFrom">From</label><input class="inp hand" id="cFrom" maxlength="30" placeholder="Your name">
@@ -348,13 +439,20 @@ p{margin:0}
    <label class="tog"><div><b>Hide my name</b><small id="hideHint">Your name shows under your ornament.</small></div><input type="checkbox" id="cHide"></label>
    <label class="tog"><div><b>Let others read it</b><small id="openHint">Everyone who opens this tree can read it.</small></div><input type="checkbox" id="cOpen" checked></label>
   </div>
-  <button class="btn wide" type="button" id="cNext" disabled>Choose an ornament</button>
  </div>
  <div id="cStep2" hidden>
-  <div class="oprev"><svg viewBox="-24 -24 48 48" id="cPrevSvg" aria-hidden="true"></svg><div><b id="cPrevName">Red bauble</b><span>Next, drag it to a spot on the tree.</span></div></div>
+  <div class="ostage" id="ostage"><div class="o3" id="o3"></div><svg viewBox="-24 -24 48 48" id="cPrevSvg" aria-hidden="true"></svg></div>
+  <h3 class="oname" id="cPrevName">Red bauble</h3><p class="osub">Pick the decoration your wish will hang from.</p>
   <div class="orns" id="orns"></div>
-  <button class="btn wide" type="button" id="cPlace">Place it on the tree</button>
  </div>
+ <div id="cStep3" hidden>
+  <div class="toChip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l4.5 6.5H14l5 6.5h-3.5L20 20H4l4.5-4.5H5L10 9H7.5z" fill="#3aa56d"/><rect x="11" y="20" width="2" height="2.5" fill="#8a5a33"/></svg><span class="toName">To the tree</span></div>
+  <div class="letter review"><svg class="badge" viewBox="-24 -26 48 50" id="rvOrn" aria-hidden="true"></svg><div class="dear" id="rvDear">Dear friend,</div><div class="body" id="rvBody"></div><div class="from" id="rvFrom"></div></div>
+  <div class="rvChips"><span class="pchip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="rvWho"></span></span><span class="pchip"><svg viewBox="0 0 24 24" aria-hidden="true" id="rvLock"></svg><span id="rvVis"></span></span></div>
+  <button class="lnk rvEdit" type="button" id="rvEdit">Edit wish</button>
+ </div>
+ </div>
+ <div class="pfoot"><button class="btn wide" type="button" id="cNext" disabled>Choose a decoration</button></div>
 </div></div>
 
 <div class="ov" id="reader" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rDear">
@@ -386,6 +484,15 @@ p{margin:0}
  <div class="tcode"><div><span>Tree code</span><br><b id="codeOut">------</b></div><button class="btn ghost" type="button" id="copyCode" style="min-height:44px;margin:0;font-size:15px">Copy code</button></div>
  <p class="note2" id="readyNote">Friends open the link, tap Leave a wish and hang an ornament. To let them write, share this page with them as Editors from the Share menu on claude.ai.</p>
  <button class="btn wide" type="button" data-close>See my tree</button>
+</div></div>
+
+<div class="ov" id="doneOv" hidden><div class="sheet dark done" role="dialog" aria-modal="true" aria-labelledby="doneH">
+ <div class="shd"><span style="flex:1"></span><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+ <svg class="doneArt" viewBox="-24 -26 48 50" id="doneSvg" aria-hidden="true"></svg>
+ <h2 id="doneH">Your wish is on the tree.</h2>
+ <p id="doneP">It is hanging on the tree now.</p>
+ <button class="btn wide" type="button" id="doneMine">Create my own tree</button>
+ <button class="lnk" type="button" data-close id="doneBack">Back to the tree</button>
 </div></div>
 
 <div id="toast" role="status" aria-live="polite"></div>

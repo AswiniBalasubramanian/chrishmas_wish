@@ -17,7 +17,7 @@ function tone(f,v,d,delay=0){const c=AC;if(!c)return;const t=c.currentTime+delay
 const sfx={tap(){tone(1320,.05,.25)},hang(){[784,988,1175,1568].forEach((f,i)=>tone(f,.07,.9,i*.07))},soft(){tone(660,.05,.5)},gift(){[523,659,784,1047].forEach((f,i)=>tone(f,.06,.8,i*.09))}};
 /* O Christmas Tree, a traditional carol, as a music box */
 const SEQ=[[392,1],[523,.75],[523,.25],[523,1.5],[587,.5],[659,.75],[659,.25],[659,1.5],[659,.5],[587,.5],[659,.5],[698,1],[494,1],[587,1],[523,2]];
-let mus=false,musT=null;function setMusic(on){mus=on;$('#musBtn').setAttribute('aria-pressed',on);$('#musFun').setAttribute('aria-pressed',on);clearTimeout(musT);if(on){actx();let i=0;const step=()=>{const [f,d]=SEQ[i++%SEQ.length];tone(f,.045,d*.9+.6);musT=setTimeout(step,d*520+(i%SEQ.length===0?900:0))};step()}}
+let mus=false,musT=null;function setMusic(on){mus=on;$('#musBtn').setAttribute('aria-pressed',on);$('#musFun').setAttribute('aria-pressed',on);$('#iMus').setAttribute('aria-pressed',on);$('#iMus .t').textContent=on?'Music on':'Play music';clearTimeout(musT);if(on){actx();let i=0;const step=()=>{const [f,d]=SEQ[i++%SEQ.length];tone(f,.045,d*.9+.6);musT=setTimeout(step,d*520+(i%SEQ.length===0?900:0))};step()}}
 $('#musBtn').onclick=()=>setMusic(!mus);$('#musFun').onclick=()=>setMusic(!mus);
 
 /* ---------- snow ---------- */
@@ -71,10 +71,10 @@ async function make3(host,opts){kill3();if(!WP.has3D())throw new Error('no webgl
 /* ---------- views ---------- */
 let view='',cur=null,wishes=[],gifts=[],unsub=[],myTree=null,priv=null,newId=null,ready=false;
 const stopWatch=()=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[]};
-function show(v){['vHome','vCreate','vTree'].forEach(id=>$('#'+id).hidden=id!==v);view=v;scrollTo(0,0)}
+function show(v){['vHome','vCreate','vTree','vInvite'].forEach(id=>$('#'+id).hidden=id!==v);view=v;scrollTo(0,0)}
 async function route(){const h=location.hash.slice(1);stopWatch();kill3();closeAll();place(null);
  if(h==='create'||h==='edit')return openWizard(h==='edit');
- const m=/^tree-([A-Z0-9]{4,8})$/i.exec(h);if(m)return openTree(m[1].toUpperCase());
+ const m=/^tree-([A-Z0-9]{4,8})$/i.exec(h);if(m){const c=m[1].toUpperCase();return(seenInv(c)||(myTree&&myTree.code===c))?openTree(c):openInvite(c)}
  openHome()}
 addEventListener('hashchange',route);
 $('#home').onclick=e=>{e.preventDefault();if(location.hash){history.replaceState(null,'',location.pathname+location.search);}route()};
@@ -131,7 +131,7 @@ function openTree(code){show('vTree');cur=null;wishes=[];gifts=[];$('#tName').te
  let first=true;
  unsub.push(S.watchTree(code,t=>{if(t===undefined){$('#tName').textContent='This tree could not be loaded';return}
   if(!t){$('#tName').textContent='We couldn’t find that tree';$('#tNote').innerHTML='Check the code, or <a href="#create">make your own tree</a>.';return}
-  const prev=cur;cur=cleanTree(t);if(first||!prev||prev.style!==cur.style||prev.color!==cur.color||prev.top!==cur.top||prev.bg!==cur.bg)drawTree(first);first=false;renderHead()}));
+  const prev=cur;cur=cleanTree(t);if(first||!prev||prev.style!==cur.style||prev.color!==cur.color||prev.top!==cur.top||prev.bg!==cur.bg)drawTree(first);first=false;renderHead();if(wantCompose){wantCompose=false;openCompose()}}));
  unsub.push(S.watch('ornaments',code,l=>{wishes=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderWishes();renderHead()}));
  unsub.push(S.watch('gifts',code,l=>{gifts=l.map(cleanItem).sort((a,b)=>a.at-b.at);renderGifts()}))}
 function renderHead(){if(!cur)return;$('#tName').textContent=ownerTitle(cur.name);const n=wishes.length;$('#tCount').hidden=false;$('#tCount span').textContent=n?`${n} ${n===1?'wish':'wishes'} on the tree`:'No wishes yet. Be the first!';
@@ -165,8 +165,8 @@ $('#front').addEventListener('click',e=>{const b=e.target.closest('[data-id]');i
 
 /* ---------- sheets ---------- */
 function openOv(id){$$('.ov').forEach(o=>{if(o.id!==id)o.hidden=true});const o=$('#'+id);o.hidden=false;const f=o.querySelector('textarea,input:not([readonly]),[data-close]');setTimeout(()=>f&&matchMedia('(min-width:760px)').matches&&f.focus(),60)}
-function closeAll(){$$('.ov').forEach(o=>o.hidden=true)}
-$$('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.hidden=true})});
+function closeAll(){$$('.ov').forEach(o=>o.hidden=true);killOV()}
+$$('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]')){o.hidden=true;if(o.id==='compose')killOV()}})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();if(placing)place(null)}});
 
 /* compose a wish */
@@ -174,19 +174,61 @@ let draft=null,inspI=Math.floor(Math.random()*INSP.length);
 const dear=()=>`Dear ${cur&&cur.name?cur.name:'friend'},`;
 function openCompose(){if(!cur)return;if(!me.canWrite){toast('To hang a wish, ask the tree’s owner to share this page with you as an Editor.',5000);return}
  draft=draft&&draft.tree===cur.code?draft:{tree:cur.code,text:'',from:LS.get('wp3-name',''),hide:false,open:true,orn:'red'};
- $('#cDear').textContent=dear();$('#cText').value=draft.text;$('#cFrom').value=draft.from;$('#cHide').checked=draft.hide;$('#cOpen').checked=draft.open;cStep(1);upd();hints();openOv('compose')}
-function cStep(n){$('#cStep1').hidden=n!==1;$('#cStep2').hidden=n!==2;$('#cBack').hidden=n===1;$$('#compose .steps i').forEach((e,i)=>e.classList.toggle('on',i<n));$('#cTitle').textContent=n===1?'Leave a wish':'Choose an ornament';if(n===2)renderOrns()}
-function upd(){const v=$('#cText').value;$('#cCount').textContent=v.length+'/1000';$('#cNext').disabled=!v.trim()}
+ const nm=cur.name||'a friend';$('#cTitle').textContent='A wish for '+nm;$$('#compose .toName').forEach(e=>e.textContent='To '+ownerTitle(cur.name));$('#cDear').textContent=dear();$('#cText').value=draft.text;$('#cFrom').value=draft.from;$('#cHide').checked=draft.hide;$('#cOpen').checked=draft.open;cStep(1);upd();hints();openOv('compose')}
+let cs=1,OV3=null;const killOV=()=>{if(OV3){try{OV3.dispose()}catch(e){}OV3=null}$('#ostage').classList.remove('has3')};
+const NEXT=['Choose a decoration','Review your wish','Send wish'];
+function cStep(n){cs=n;[1,2,3].forEach(i=>$('#cStep'+i).hidden=i!==n);$$('#compose .steps i').forEach((e,i)=>e.classList.toggle('on',i<n));$('#cStepN').textContent=n+' / 3';
+ $('#cNext').innerHTML=esc(NEXT[n-1])+'<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ $('#compose .pbody').scrollTop=0;if(n===2)renderOrns();else killOV();if(n===3)renderReview();upd()}
+async function orn3(){if(OV3||RM||!WP.has3D())return;try{await WP.load3D();if(cs!==2||$('#compose').hidden||OV3)return;OV3=WP.create3D($('#o3'),{viewer:true});OV3.showOrn(draft.orn);OV3.start();$('#ostage').classList.add('has3')}catch(e){killOV()}}
+const LOCK='<rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/>',EYE='<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>';
+function renderReview(){const nm=cur&&cur.name||'the owner';$('#rvOrn').innerHTML='<path d="M0-26V-17" stroke="#e9dcc0" stroke-width="1"/>'+WP.OM[draft.orn].svg;$('#rvDear').textContent=dear();$('#rvBody').textContent=draft.text.trim();
+ const who=draft.hide?'Anonymous':draft.from.trim();$('#rvFrom').textContent='From, '+who;$('#rvWho').textContent=draft.hide?'Your name is hidden':'From '+who;
+ $('#rvLock').innerHTML=draft.open?EYE:LOCK;$('#rvVis').textContent=draft.open?'Everyone on the tree can read':'Only '+nm+' can read'}
+$('#rvEdit').onclick=()=>cStep(1);
+function upd(){const v=$('#cText').value;$('#cCount').textContent=v.length+'/1000';$('#cNext').disabled=cs===1&&!v.trim()}
 function hints(){const o=cur&&cur.name||'the owner';$('#openHint').textContent=$('#cOpen').checked?'Everyone who opens this tree can read it.':`Sealed: only ${o} can read it.`;$('#hideHint').textContent=$('#cHide').checked?'Your ornament will say Anonymous.':'Your name shows under your ornament.'}
 $('#cText').oninput=()=>{draft.text=$('#cText').value;upd()};$('#cFrom').oninput=()=>{draft.from=$('#cFrom').value};
 $('#cHide').onchange=()=>{draft.hide=$('#cHide').checked;hints()};$('#cOpen').onchange=()=>{draft.open=$('#cOpen').checked;hints()};
 $('#inspBtn').onclick=()=>{inspI=(inspI+1)%INSP.length;$('#cText').value=draft.text=INSP[inspI];upd();sfx.tap()};
-$('#cNext').onclick=()=>{if(!draft.from.trim()&&!draft.hide){toast('Add your name, or turn on Hide my name.');$('#cFrom').focus();return}cStep(2)};$('#cBack').onclick=()=>cStep(1);
-function renderOrns(){$('#orns').innerHTML=WP.ORN.map(o=>`<button type="button" class="orn" data-k="${o.k}" aria-pressed="${o.k===draft.orn}"><svg viewBox="-24 -24 48 48" aria-hidden="true">${o.svg}</svg>${o.n}</button>`).join('');prevO()}
-function prevO(){const o=WP.OM[draft.orn];$('#cPrevSvg').innerHTML=o.svg;$('#cPrevName').textContent=o.n}
+$('#cNext').onclick=()=>{if(cs===1){if(!draft.text.trim())return;if(!draft.from.trim()&&!draft.hide){toast('Add your name, or turn on Hide my name.');$('#cFrom').focus();return}cStep(2)}else if(cs===2)cStep(3);else sendWish()};
+$('#cBack').onclick=()=>{if(cs>1)cStep(cs-1);else{closeAll()}};
+function renderOrns(){$('#orns').innerHTML=WP.ORN.map(o=>`<button type="button" class="orn" data-k="${o.k}" aria-pressed="${o.k===draft.orn}"><svg viewBox="-24 -24 48 48" aria-hidden="true">${o.svg}</svg>${o.n}</button>`).join('');prevO();orn3()}
+function prevO(){const o=WP.OM[draft.orn];$('#cPrevSvg').innerHTML=o.svg;$('#cPrevName').textContent=o.n;if(OV3)OV3.showOrn(draft.orn)}
 $('#orns').onclick=e=>{const b=e.target.closest('.orn');if(!b)return;draft.orn=b.dataset.k;$$('#orns .orn').forEach(x=>x.setAttribute('aria-pressed',x===b));prevO();sfx.tap()};
-$('#cPlace').onclick=()=>{closeAll();place(draft.orn)};
 $('#wishBtn').onclick=()=>{actx();openCompose()};
+
+/* send: hang the wish at a free spot, then show the decorated tree */
+async function sendWish(){const b=$('#cNext');if(b.disabled||!cur)return;b.disabled=true;const d=draft;const text=d.text.trim().slice(0,1000);
+ const [x,y]=freeSpot();const [h3,a3]=WP.to3D(x,y);
+ const o={tree:cur.code,by:me.id,orn:d.orn,x,y,h3:+h3.toFixed(4),a3:+a3.toFixed(4),from:d.hide?'':d.from.trim().slice(0,30),hide:d.hide,open:d.open,text:'',seal:'',at:Date.now()};
+ try{if(d.open||!cur.pub||!CS)o.text=text;else o.seal=await seal(text,cur.pub);if(!d.open&&!o.seal)o.open=true,o.text=text;
+  const id=await S.add('ornaments',o);newId=id;const mine=LS.get('wp3-mine',{});mine[id]=text;LS.set('wp3-mine',mine);if(d.from.trim())LS.set('wp3-name',d.from.trim());
+  draft=null;closeAll();sfx.hang();if(mode==='3d'||me.local)renderWishes();burst(x,y);openDone(o)}
+ catch(e){toast('Your wish could not be sent. Check your connection and try again.',4500)}b.disabled=false}
+function openDone(o){const nm=cur.name||'your friend';$('#doneSvg').innerHTML='<path d="M0-26V-17" stroke="#e9dcc0" stroke-width="1"/>'+WP.OM[o.orn].svg;
+ $('#doneH').textContent='Your wish is on the tree.';$('#doneP').textContent=o.open?`${nm} and everyone who visits can find it on the tree.`:`It is sealed, so only ${nm} can read it.`;
+ $('#doneMine').hidden=isOwner();$('#doneMine').textContent=myTree?'Open my tree':'Create my own tree';$('#doneBack').textContent='See '+ownerTitle(cur.name);openOv('doneOv')}
+$('#doneMine').onclick=()=>{closeAll();location.hash=myTree?'tree-'+myTree.code:'create'};
+
+/* invitation: the first screen a friend sees */
+let wantCompose=false,musTouched=false,invCode=null;
+const seenInv=c=>{try{return sessionStorage.getItem('wp-inv-'+c)==='1'}catch(e){return false}};const markInv=c=>{try{sessionStorage.setItem('wp-inv-'+c,'1')}catch(e){}};
+async function openInvite(code){show('vInvite');invCode=code;$('#iTitle').textContent='Opening the invitation';$('#iLead').textContent='One moment while the tree loads.';$('#iCount span').textContent='Counting wishes';$('#iSvg').innerHTML='';
+ let t;try{t=await S.find(code)}catch(e){t=undefined}if(view!=='vInvite'||invCode!==code)return;
+ if(!t||t.owner===me.id){markInv(code);return openTree(code)}
+ const tr=cleanTree(t),nm=tr.name||'Your friend';
+ $('#iTitle').innerHTML=`Decorate <em>${esc(ownerTitle(tr.name).replace(/ tree$/,''))}</em> Christmas tree`;
+ $('#iLead').textContent=`${nm} is collecting Christmas wishes. Write one, choose a decoration and hang it on the tree.`;
+ document.title='Decorate '+ownerTitle(tr.name)+' · Wishing Pine';
+ $('#iSvg').innerHTML=WP.miniScene(tr,'i');let g=null,ws=[];
+ const put=()=>{if(g)g.setWishes(ws.map(w=>({id:w.id,orn:w.orn,h3:w.h3,a3:w.a3,label:''})))};
+ unsub.push(S.watch('ornaments',code,l=>{ws=l.map(cleanItem);const n=ws.length;$('#iCount span').textContent=n?`${n} ${n===1?'wish':'wishes'} on the tree`:'Be the first to hang a wish';$('#iTag').textContent=n?'Live tree':'Waiting for wishes';put()}));
+ if(tr.style==='3d'&&WP.has3D()&&!RM){try{const gg=await make3($('#iT3'),{floorV:.885});if(view!=='vInvite'||G3!==gg)return;g=gg;g.set(tr);put();g.start();$('#iSvg').innerHTML=WP.bgSVG(tr.bg,'i')}catch(e){}}}
+$('#vInvite').addEventListener('pointerdown',e=>{if(!musTouched&&!mus&&!e.target.closest('#iMus')){musTouched=true;setMusic(true)}});
+$('#iMus').onclick=()=>{musTouched=true;setMusic(!mus)};
+const leaveInvite=compose=>{const c=invCode;if(!c)return;markInv(c);stopWatch();kill3();wantCompose=compose;actx();openTree(c)};
+$('#iWish').onclick=()=>leaveInvite(true);$('#iView').onclick=()=>leaveInvite(false);
 
 /* place on the tree */
 let placing=false,pend=null;
@@ -246,7 +288,7 @@ $('#giftBtn').onclick=()=>{actx();openGiftSheet()};
 
 /* ---------- share ---------- */
 const ICON={wa:'<path d="M12 3a9 9 0 0 0-7.8 13.4L3 21l4.7-1.2A9 9 0 1 0 12 3z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M9 8.5c.3 2.6 2.5 5.4 6 6.5l1-1.4-1.8-1-1 .8c-1-.5-2-1.5-2.5-2.5l.8-1-1-1.8z" fill="#fff"/>',x:'<path d="M5 4h4l10 16h-4z" fill="#fff"/><path d="M19 4l-6 7M5 20l6-7" stroke="#fff" stroke-width="2"/>',fb:'<path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.8.3-1.4 1.4-1.4h1.5V5.2a19 19 0 0 0-2.2-.1c-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.5v7z" fill="#fff"/>',tg:'<path d="M3.5 11.5l16-6.5-2.8 14-5-3.6-2.4 2.3.3-3.7 6.6-6-8.3 5z" fill="#fff"/>',cp:'<rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="#fff" stroke-width="1.8"/>'};
-function openReady(){if(!cur)return;const url=BASE+'#tree-'+cur.code,msg=`Hang a wish on ${ownerTitle(cur.name)} 🎄`;$('#linkIn').value=url;$('#codeOut').textContent=cur.code;
+function openReady(){if(!cur)return;const url=BASE+'#tree-'+cur.code,msg=`Hang a wish on ${ownerTitle(cur.name)}`;$('#linkIn').value=url;$('#codeOut').textContent=cur.code;
  $('#readySvg').innerHTML=WP.miniScene(cur,'r');$('#readyH').textContent=isOwner()&&Date.now()-cur.at<15000?'Your tree is ready!':'Share your tree';
  const e=encodeURIComponent;$('#soc').innerHTML=[['WhatsApp','#25d366','wa',`https://wa.me/?text=${e(msg+' '+url)}`],['X','#111','x',`https://twitter.com/intent/tweet?text=${e(msg)}&url=${e(url)}`],['Facebook','#1877f2','fb',`https://www.facebook.com/sharer/sharer.php?u=${e(url)}`],['Telegram','#2aa3e0','tg',`https://t.me/share/url?url=${e(url)}&text=${e(msg)}`]].map(([n,c,k,h])=>`<a href="${h}" target="_blank" rel="noopener"><i style="background:${c}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></i>${n}</a>`).join('')+`<button type="button" id="copyMsg"><i style="background:#6b4b1f"><svg viewBox="0 0 24 24">${ICON.cp}</svg></i>Message</button>`;
  $('#readyNote').textContent=me.web?'Friends open the link, tap Leave a wish and hang an ornament. Anyone with the link can add one.':'Friends open the link, tap Leave a wish and hang an ornament. To let them write, share this page with them as Editors from the Share menu on claude.ai.';$('#copyMsg').onclick=()=>copy(msg+'\n'+url,'Message copied. Paste it anywhere.');openOv('readyOv')}
