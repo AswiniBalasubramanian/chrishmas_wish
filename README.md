@@ -20,7 +20,7 @@ To let friends on the same Wi-Fi join, open `http://YOUR-COMPUTER-IP:3000` on th
 
 ### Vercel (free)
 
-Vercel serves `public/` as the site and runs `api/index.js` as a serverless function. Vercel has no disk, so trees and wishes are kept in Upstash Redis (free tier).
+Vercel runs `server.js` as one function that serves `public/` and the API. Vercel has no disk, so trees and wishes are kept in Upstash Redis (free tier).
 
 1. Go to vercel.com/new, import the GitHub repository, leave Framework Preset as **Other**, and press Deploy.
 2. In the new project, open **Storage**, choose **Upstash for Redis** (Marketplace), create a free database and connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`).
@@ -44,7 +44,7 @@ There are no accounts. Each browser gets a private id and secret the first time 
 
 - `lib/core.js`: the API rules plus file storage and Redis storage
 - `server.js`: the standalone web server with live updates (no dependencies)
-- `api/index.js` and `vercel.json`: the Vercel function and routing
+- `vercel.json`: Vercel settings (server.js switches to Redis on Vercel)
 - `public/index.html`: the whole app
 - `public/vendor/three`: three.js 0.147 (MIT licence), used for the 3D tree
 

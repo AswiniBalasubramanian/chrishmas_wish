@@ -49,7 +49,7 @@ const app = async (req, res) => {
     req.on('close', () => { clearInterval(ping); subs.get(key).delete(res); });
     return;
   }
-  if (await handle(req, res, S, { live: LIVE, limited })) return;
+  if (await handle(req, res, S, { live: LIVE, limited, store: R_URL && R_TOKEN ? 'redis' : (ON_VERCEL ? 'temporary' : 'file') })) return;
   /* static files */
   let f;
   try { f = path.normalize(path.join(PUB, p === '/' ? 'index.html' : decodeURIComponent(p))); } catch (e) { f = ''; }
