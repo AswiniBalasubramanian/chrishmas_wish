@@ -78,6 +78,8 @@ WP.makeTopIcons=(kinds,onEach)=>{if(topJob)return topJob.then(()=>kinds.forEach(
   const V=WP.create3D(h,{viewer:true,icon:true});V.spin(false);
   try{for(const k of kinds){if(!WP.topIcons[k]){try{WP.topIcons[k]=V.snapTop(k)}catch(e){}}if(WP.topIcons[k])onEach(k,WP.topIcons[k]);await new Promise(r=>setTimeout(r,16))}}finally{V.dispose();h.remove()}})();
  return topJob};
+WP.snapTree=async t=>{await WP.load3D();const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:300px;height:380px;pointer-events:none';document.body.append(h);
+ const V=WP.create3D(h,{floorV:.9});try{V.set({color:t.color||'green',top:t.top||'star',bg:'window'});await new Promise(r=>setTimeout(r,120));return V.snapNow()}finally{V.dispose();h.remove()}};
 WP.makeIcons=(kinds,onEach)=>{if(iconJob)return iconJob.then(()=>kinds.forEach(k=>WP.icons[k]&&onEach(k,WP.icons[k])));
  iconJob=(async()=>{await WP.load3D();const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:176px;height:176px;pointer-events:none';document.body.append(h);
   const V=WP.create3D(h,{viewer:true,icon:true});V.spin(false);
@@ -331,6 +333,7 @@ WP.create3D=(host,o={})=>{
   const az=Math.atan2(cam.position.x,cam.position.z);pend.userData={h:.5,a:az,kind:'pend'};pend.position.copy(posOn(.5,az,.12));tame(pend);wishG.add(pend)};
  I.placed=()=>pend?{h3:+pend.userData.h.toFixed(4),a3:+(((pend.userData.a%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI).toFixed(4)}:null;
  I.set=t=>{buildTree(t)};
+ I.snapNow=()=>{ctr.update();renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png')};
  I.snap=k=>{I.showOrn(k);ctr.update();renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png')};
  I.snapTop=k=>{shadowCatch.visible=false;if(viewG){disposeTree(viewG);viewG=null}if(!treeG){treeG=new T.Group();world.add(treeG)}buildTop(k);const g=topG;treeG.remove(g);world.add(g);g.rotation.y=0;g.traverse(m=>{if(m.isSprite||m.isLight)m.visible=false});tame(g);
   g.position.set(0,0,0);g.updateMatrixWorld(true);const b=new T.Box3();g.traverse(m=>{if(m.isMesh&&m.visible){m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))}});const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());const sc=.56/Math.max(sz.x,sz.y,.001);g.scale.setScalar(sc);g.position.set(-c.x*sc,-c.y*sc,-c.z*sc);

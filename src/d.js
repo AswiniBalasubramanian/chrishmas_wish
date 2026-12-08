@@ -73,7 +73,7 @@ async function make3(host,opts){kill3();if(!WP.has3D())throw new Error('no webgl
 /* ---------- views ---------- */
 let view='',cur=null,wishes=[],gifts=[],unsub=[],myTree=null,priv=null,newId=null,ready=false;
 const stopWatch=()=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[]};
-function show(v){['vHome','vCreate','vTree','vInvite'].forEach(id=>$('#'+id).hidden=id!==v);view=v;scrollTo(0,0)}
+function show(v){document.body.classList.toggle('wizOn',v==='vCreate');['vHome','vCreate','vTree','vInvite'].forEach(id=>$('#'+id).hidden=id!==v);view=v;scrollTo(0,0)}
 async function route(){const h=location.hash.slice(1);stopWatch();kill3();closeAll();place(null);
  if(h==='create'||h==='edit')return openWizard(h==='edit');
  const m=/^tree-([A-Z0-9]{4,8})$/i.exec(h);if(m){const c=m[1].toUpperCase();return(seenInv(c)||(myTree&&myTree.code===c))?openTree(c):openInvite(c)}
@@ -91,42 +91,58 @@ async function openHome(){show('vHome');const art=$('#heroSvg');const t={color:'
  $('#openMine').hidden=!myTree;
  try{const list=(await S.list()).map(cleanTree).filter(t=>t&&t.code);$('#treesSec').hidden=!list.length;
   $('#trees').innerHTML=list.sort((a,b)=>(b.owner===me.id)-(a.owner===me.id)||b.at-a.at).map((t,i)=>`<a class="tcard" href="#tree-${esc(t.code)}"><div class="th"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${WP.miniScene(t,'c'+i)}</svg></div><b>${esc(ownerTitle(t.name))}</b><span>${t.owner===me.id?'Your tree':'Code '+esc(t.code)}</span></a>`).join('')}catch(e){$('#treesSec').hidden=true}}
-$('#codeForm').onsubmit=e=>{e.preventDefault();const c=$('#codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Tree codes have 6 letters and numbers.');return}location.hash='tree-'+c};
+$('#codeForm').onsubmit=e=>{e.preventDefault();const raw=$('#codeIn').value.trim();if(raw.length>30){try{const [uid,token]=atob(raw.replace(/\s+/g,'')).split('.');if(!/^u_[A-Za-z0-9_-]{8,60}$/.test(uid)||!token||token.length<16)throw 0;LS.set('wp3-me',{uid,token});toast('Access code accepted. Opening your tree…');setTimeout(()=>{location.hash='';location.reload()},700)}catch(er){toast('That access code does not look right. Check it and try again.')}return}const c=$('#codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Tree codes have 6 letters and numbers.');return}location.hash='tree-'+c};
 
 /* ---------- create flow ---------- */
 let wz=null,wi=0;
-const STEPS=[{t:'Name your tree',s:"Your friends will see it as “your name's tree”."},{t:'Choose a style',s:'A hand-painted tree, or a real 3D tree you can spin.'},{t:'Pick a colour',s:'The colour of the branches.'},{t:'Add a topper',s:'What sits at the very top.'},{t:'Set the scene',s:'Where your tree stands.'}];
+const STEPS=[{t:'What should we call you?',s:'It goes on your tree.'},{t:'Choose a tree style',s:'You can change it later in tree settings.'},{t:'Pick a colour'},{t:'Choose a tree topper'},{t:'Pick a background'}];
+const WOPT=[null,null,()=>WP.TC,()=>WP.TOPS,()=>WP.BGS],WKEY=[null,'style','color','top','bg'];
 function openWizard(edit){if(!me.canWrite){show('vHome');toast('You can view trees here. Ask the owner to share this page with you as an Editor to make your own.',5000);return}
- show('vCreate');wz=edit&&myTree?{...myTree}:{name:LS.get('wp3-name',''),style:WP.has3D()?'3d':'painted',color:'green',top:'star',bg:'window'};wz.edit=!!(edit&&myTree);wi=wz.edit?1:0;wStep();wPrev(true)}
-function wStep(){const st=STEPS[wi];$('#stepN').textContent=`Step ${wi+1} of 5`;$('#wTitle').textContent=st.t;$('#wSub').textContent=st.s;$$('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=wi));
- $('#wBack').textContent=wi?'Back':'Cancel';$('#wNext').textContent=wi<4?'Next':(wz.edit?'Save changes':'Create my tree');
- const op=(k,cur,pic,label,sub='',cls='')=>`<button type="button" class="op ${cls}" data-v="${k}" aria-pressed="${k===cur}">${pic}<span>${label}${sub?`<small>${sub}</small>`:''}</span></button>`;
+ show('vCreate');wz=edit&&myTree?{...myTree}:{name:LS.get('wp3-name',''),style:WP.has3D()?'3d':'painted',color:'green',top:'star',bg:'window'};if(!WP.BM[wz.bg]||!WP.BM[wz.bg].photo)wz.bg='window';wz.edit=!!(edit&&myTree);wi=wz.edit?1:0;$('#wHd').textContent=wz.edit?'Edit tree':'New tree';wStep()}
+function wLabel(){const L=WOPT[wi]&&WOPT[wi]();if(!L)return;const k=wz[WKEY[wi]],i=Math.max(0,L.findIndex(o=>o.k===k));$('#wSub').textContent=`${L[i].n} · ${i+1} / ${L.length}`;
+ $$('#wBody .cth').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===k));const c=document.querySelector('#wBody .cth[aria-pressed=true]');if(c)c.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+function wStep(){const st=STEPS[wi];$('#stepN').textContent=`${wi+1} / 5`;$('#wTitle').textContent=st.t;$('#wSub').textContent=st.s||'';$$('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=wi));
+ const AR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';$('#wNext').innerHTML=(wi<4?'Next':(wz.edit?'Save changes':'Save my tree'))+AR;
+ const stage=wi>=2;$('#cStage').hidden=!stage;$('#wNm').hidden=!stage;$('#cMain').classList.toggle('mid',!stage);
  let h='';
- if(wi===0)h=`<label for="wName" class="lab2" style="margin-top:0">Your name</label><input class="field" id="wName" maxlength="24" placeholder="For example, Maya" value="${esc(wz.name)}" autocomplete="given-name"><p class="hint" id="wHint">${esc(ownerTitle(wz.name||'Your name'))}</p>`;
- else if(wi===1)h=`<div class="opts c2" data-k="style">${op('3d',wz.style,`<div class="pic" style="background:radial-gradient(circle at 50% 40%,#2a5a45,#0f2a20)"><svg viewBox="0 0 120 150"><defs><linearGradient id="g3d" x1="0" x2="1"><stop offset="0" stop-color="#4fb57a"/><stop offset=".55" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3322"/></linearGradient></defs><ellipse cx="60" cy="132" rx="40" ry="7" fill="#000" opacity=".35"/><path d="M60 12L96 122Q60 136 24 122Z" fill="url(#g3d)"/><path d="M60 12L96 122Q78 128 60 129Z" fill="#000" opacity=".25"/><path d="M34 100Q60 112 88 92M40 74Q62 84 82 66M48 48Q62 56 74 42" stroke="#e2ad3e" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="5" fill="#c8283c"/><circle cx="72" cy="60" r="4.5" fill="#2f63c4"/><circle cx="58" cy="108" r="5" fill="#e2ad3e"/><path d="M60 2l3 6 6 .8-4.5 4 1.2 6.2L60 16l-5.7 3 1.2-6.2-4.5-4 6-.8z" fill="#f2c35b"/><text x="104" y="24" font-size="15" font-weight="800" fill="#f2c35b" text-anchor="end" font-family="Nunito Sans,sans-serif">3D</text></svg></div>`,'3D (recommended)','Most detailed. Spin and zoom it','big')}${op('painted',wz.style,`<div class="pic"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({...wz,bg:'window'},'s1')}</svg></div>`,'Hand-painted','A flat storybook drawing','big')}</div>${WP.has3D()?'':'<p class="hint">3D needs WebGL, which this browser doesn’t offer, so the painted tree will show here.</p>'}`;
- else if(wi===2)h=`<div class="opts c4" data-k="color">${WP.TC.map((t,i)=>op(t.k,wz.color,`<div class="pic tpv"><svg viewBox="70 150 460 600" aria-hidden="true">${WP.paintTree(t.k,wz.top||'star',{lo:1,pf:'tc'+i})}</svg></div>`,t.n)).join('')}</div>`;
- else if(wi===3){h=`<div class="opts c4" data-k="top">${WP.TOPS.map(t=>op(t.k,wz.top,`<div class="pic tpi" data-tk="${t.k}">${WP.topIcons[t.k]?`<img src="${WP.topIcons[t.k]}" alt="">`:`<svg viewBox="-60 -60 120 120">${t.svg}</svg>`}</div>`,t.n)).join('')}</div>`;
-  if(WP.has3D()&&!RM)setTimeout(()=>WP.makeTopIcons(WP.TOPS.map(t=>t.k),(k,src)=>{const b=document.querySelector(`#wBody .tpi[data-tk="${k}"]`);if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${src}" alt="">`}).catch(()=>{}),50)}
- else h=`<div class="opts c4" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))" data-k="bg">${WP.BGS.map(b=>op(b.k,wz.bg,`<div class="pic scn"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({color:wz.color,top:wz.top,bg:b.k},'w'+b.k)}</svg></div>`,b.n)).join('')}</div>`;
- $('#wBody').innerHTML=h;
- if(wi===0){const i=$('#wName');i.oninput=()=>{wz.name=i.value;$('#wHint').textContent=ownerTitle(i.value||'Your name');$('#wNm').textContent=ownerTitle(i.value)};i.onkeydown=e=>{if(e.key==='Enter')$('#wNext').click()};if(matchMedia('(min-width:760px)').matches)i.focus()}
- const box=$('#wBody .opts');if(box)box.onclick=e=>{const b=e.target.closest('.op');if(!b)return;const k=box.dataset.k;wz[k]=b.dataset.v;$$('#wBody .op').forEach(x=>x.setAttribute('aria-pressed',x===b));sfx.tap();wPrev(k==='style')}}
+ if(wi===0)h=`<div class="cin"><input id="wName" maxlength="30" placeholder="Your name" value="${esc(wz.name)}" autocomplete="given-name" aria-label="Your name"><span id="wCnt">${[...String(wz.name)].length} / 30</span></div><p class="hint" id="wHint">${wz.name.trim()?esc(ownerTitle(wz.name)):'&nbsp;'}</p>`;
+ else if(wi===1){const op=(k,pic,label,sub,bdg)=>`<button type="button" class="op" data-v="${k}" aria-pressed="${k===wz.style}">${bdg?`<i class="bdg">${bdg}</i>`:''}<div class="pic">${pic}</div><span>${label}<small>${sub}</small></span></button>`;
+  h=`<div class="styl" data-k="style">${op('painted',`<svg viewBox="70 150 460 600" aria-hidden="true">${WP.paintTree(wz.color,wz.top,{lo:1,pf:'sp'})}</svg>`,'Classic','Hand-painted')}${op('3d',`<img id="st3" alt="" style="width:100%;height:100%;object-fit:contain" src="${WP.tree3Icon||''}"${WP.tree3Icon?'':' hidden'}><svg id="st3s" viewBox="70 150 460 600" aria-hidden="true"${WP.tree3Icon?' hidden':''}>${WP.paintTree(wz.color,wz.top,{lo:1,pf:'s3'})}</svg>`,'3D','Rich light and depth','3D')}</div>${WP.has3D()?'':'<p class="hint" style="text-align:center">3D needs WebGL, which this browser doesn’t offer, so the classic tree will show.</p>'}`}
+ else if(wi===2)h=`<div class="crow">${WP.TC.map(t=>`<button type="button" class="cth" data-v="${t.k}" aria-label="${t.n}"><i class="swc" style="background:radial-gradient(circle at 35% 30%,${t.c[3]},${t.c[2]} 35%,${t.c[1]} 70%,${t.c[0]})"></i></button>`).join('')}</div>`;
+ else if(wi===3){h=`<div class="crow">${WP.TOPS.map(t=>`<button type="button" class="cth" data-v="${t.k}" aria-label="${t.n}">${WP.topIcons[t.k]?`<img src="${WP.topIcons[t.k]}" alt="">`:`<svg viewBox="-60 -60 120 120">${t.svg}</svg>`}</button>`).join('')}</div>`;
+  if(WP.has3D()&&!RM)setTimeout(()=>WP.makeTopIcons(WP.TOPS.map(t=>t.k),(k,src)=>{const b=document.querySelector(`#wBody .cth[data-v="${k}"]`);if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${src}" alt="">`}).catch(()=>{}),50)}
+ else h=`<div class="crow">${WP.BGS.map(b=>`<button type="button" class="cth bgt" data-v="${b.k}" aria-label="${b.n}"><img src="${WP.bgURL(b.k,1)}" alt=""></button>`).join('')}</div>`;
+ $('#wBody').innerHTML=h;wLabel();
+ if(wi===0){const i=$('#wName');const upd=()=>{wz.name=i.value;$('#wCnt').textContent=`${[...i.value].length} / 30`;$('#wHint').innerHTML=i.value.trim()?esc(ownerTitle(i.value)):'&nbsp;';$('#wNext').disabled=!i.value.trim()};i.oninput=upd;upd();i.onkeydown=e=>{if(e.key==='Enter')$('#wNext').click()};setTimeout(()=>i.focus(),80)}
+ else $('#wNext').disabled=false;
+ if(wi===1){const box=$('#wBody .styl');box.onclick=e=>{const b=e.target.closest('.op');if(!b)return;wz.style=b.dataset.v;$$('#wBody .op').forEach(x=>x.setAttribute('aria-pressed',x===b));sfx.tap()};
+  if(!WP.tree3Icon&&WP.has3D()&&!RM&&WP.snapTree)WP.snapTree(wz).then(src=>{WP.tree3Icon=src;const im=$('#st3');if(im){im.src=src;im.hidden=false;$('#st3s').hidden=true}}).catch(()=>{})}
+ const row=$('#wBody .crow');if(row)row.onclick=e=>{const b=e.target.closest('.cth');if(!b)return;wz[WKEY[wi]]=b.dataset.v;sfx.tap();wLabel();wPrev()};
+ if(stage)wPrev()}
+function wCycle(d){const L=WOPT[wi]&&WOPT[wi]();if(!L)return;const k=WKEY[wi],i=Math.max(0,L.findIndex(o=>o.k===wz[k]));wz[k]=L[(i+d+L.length)%L.length].k;sfx.tap();wLabel();wPrev()}
+$('#wL').onclick=()=>wCycle(-1);$('#wR').onclick=()=>wCycle(1);
+{let sx=null;const st=$('#cStage');st.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});st.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)wCycle(dx<0?1:-1)},{passive:true})}
 let wP3=null;
-async function wPrev(styleChanged){$('#wNm').textContent=ownerTitle(wz.name);const svg=$('#wSvg'),host=$('#wT3');
- if(wz.style==='3d'&&WP.has3D()){svg.innerHTML=WP.bgSVG(wz.bg,'p')+(G3&&wP3===G3&&!styleChanged?'':`<g id="wPh" opacity=".5">${WP.paintTree(wz.color,wz.top,{lo:1,pf:'q'})}</g>`);host.hidden=false;
-  if(!G3||styleChanged||!wP3){try{const g=await make3(host,{floorV:.885});if(view!=='vCreate'||G3!==g)return;wP3=g;wP3.start()}catch(e){wz.style='painted';host.hidden=true;return wPrev()}}
+async function wPrev(){$('#wNm').textContent=ownerTitle(wz.name);const svg=$('#wSvg'),host=$('#wT3');
+ if(wz.style==='3d'&&WP.has3D()){const live=G3&&wP3===G3;svg.innerHTML=WP.bgSVG(wz.bg,'p')+(live?'':`<g id="wPh" opacity=".5">${WP.paintTree(wz.color,wz.top,{lo:1,pf:'q'})}</g>`);host.hidden=false;
+  if(!live){try{const g=await make3(host,{floorV:.885});if(view!=='vCreate'||G3!==g)return;wP3=g;wP3.start()}catch(e){wz.style='painted';host.hidden=true;return wPrev()}}
   if(G3===wP3){wP3.set({color:wz.color,top:wz.top,bg:wz.bg});const ph=$('#wPh');if(ph)ph.remove()}}
- else{host.hidden=true;kill3();wP3=null;svg.innerHTML=WP.bgSVG(wz.bg,'p')+WP.paintTree(wz.color,wz.top,{pf:'p'})}}
-$('#wBack').onclick=()=>{if(wi){wi--;wStep()}else history.length>1?history.back():(location.hash='')};
-$('#wNext').onclick=async()=>{actx();if(wi===0&&!String(wz.name).trim()){toast('Add your name so friends know whose tree it is.');$('#wName').focus();return}
+ else{host.hidden=true;if(wP3){kill3();wP3=null}svg.innerHTML=WP.bgSVG(wz.bg,'p')+WP.paintTree(wz.color,wz.top,{pf:'p'})}}
+const wExit=()=>{kill3();wP3=null;history.length>1?history.back():(location.hash='')};
+$('#wBack').onclick=()=>{if(wi>(wz.edit?1:0)){wi--;wStep()}else wExit()};
+$('#wClose').onclick=wExit;
+$('#wNext').onclick=()=>{actx();if(wi===0&&!String(wz.name).trim()){$('#wName').focus();return}
  if(wi<4){wi++;wStep();return}
- const b=$('#wNext');b.disabled=true;b.textContent='Planting your tree…';
+ if(!wz.edit&&me.web)return openOv('saveOv');saveTree()};
+$('#saveGuest').onclick=()=>{closeAll();saveTree()};
+const accCode=()=>{const id=LS.get('wp3-me',null);return id&&id.uid?btoa(id.uid+'.'+id.token).replace(/=+$/,''):''};
+async function saveTree(){const b=$('#wNext');b.disabled=true;b.textContent='Planting your tree…';
  try{let pub=wz.edit?myTree.pub:'';if(!pub&&CS){const k=await genKeys();pub=k.pub;await S.setKey({priv:k.priv});priv=k.priv}
-  const t={name:String(wz.name).trim().slice(0,24),style:wz.style,color:wz.color,top:wz.top,bg:wz.bg,code:wz.edit?myTree.code:mkCode(),pub,at:Date.now()};
+  const t={name:String(wz.name).trim().slice(0,30),style:wz.style,color:wz.color,top:wz.top,bg:wz.bg,code:wz.edit?myTree.code:mkCode(),pub,at:Date.now()};
   await S.save(t);LS.set('wp3-name',t.name);myTree=cleanTree({...t,owner:me.id});$('#mineBtn').hidden=false;sfx.hang();
-  const wasEdit=wz.edit;location.hash='tree-'+t.code;if(!wasEdit)setTimeout(openReady,500);else toast('Your tree is updated.')}
- catch(e){toast('Your tree could not be saved. Check that you can edit this page and try again.',5000)}
- b.disabled=false;b.textContent=wz.edit?'Save changes':'Create my tree'};
+  const wasEdit=wz.edit;kill3();wP3=null;location.hash='tree-'+t.code;if(!wasEdit)setTimeout(openReady,500);else toast('Your tree is updated.')}
+ catch(e){toast('Your tree could not be saved. Check your connection and try again.',5000)}
+ b.disabled=false;b.innerHTML=(wz.edit?'Save changes':'Save my tree')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 
 /* ---------- tree page ---------- */
 const isOwner=()=>cur&&cur.owner===me.id;
@@ -313,7 +329,8 @@ const ICON={wa:'<path d="M12 3a9 9 0 0 0-7.8 13.4L3 21l4.7-1.2A9 9 0 1 0 12 3z" 
 function openReady(){if(!cur)return;const url=BASE+'#tree-'+cur.code,msg=`Hang a wish on ${ownerTitle(cur.name)}`;$('#linkIn').value=url;$('#codeOut').textContent=cur.code;
  $('#readySvg').innerHTML=WP.miniScene(cur,'r');$('#readyH').textContent=isOwner()&&Date.now()-cur.at<15000?'Your tree is ready!':'Share your tree';
  const e=encodeURIComponent;$('#soc').innerHTML=[['WhatsApp','#25d366','wa',`https://wa.me/?text=${e(msg+' '+url)}`],['X','#111','x',`https://twitter.com/intent/tweet?text=${e(msg)}&url=${e(url)}`],['Facebook','#1877f2','fb',`https://www.facebook.com/sharer/sharer.php?u=${e(url)}`],['Telegram','#2aa3e0','tg',`https://t.me/share/url?url=${e(url)}&text=${e(msg)}`]].map(([n,c,k,h])=>`<a href="${h}" target="_blank" rel="noopener"><i style="background:${c}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></i>${n}</a>`).join('')+`<button type="button" id="copyMsg"><i style="background:#6b4b1f"><svg viewBox="0 0 24 24">${ICON.cp}</svg></i>Message</button>`;
- $('#readyNote').textContent=me.web?'Friends open the link, tap Leave a wish and hang an ornament. Anyone with the link can add one.':'Friends open the link, tap Leave a wish and hang an ornament. To let them write, share this page with them as Editors from the Share menu on claude.ai.';$('#copyMsg').onclick=()=>copy(msg+'\n'+url,'Message copied. Paste it anywhere.');openOv('readyOv')}
+ $('#readyNote').textContent=me.web?'Friends open the link, tap Leave a wish and hang an ornament. Anyone with the link can add one.':'Friends open the link, tap Leave a wish and hang an ornament. To let them write, share this page with them as Editors from the Share menu on claude.ai.';$('#copyMsg').onclick=()=>copy(msg+'\n'+url,'Message copied. Paste it anywhere.');const ac=me.web&&isOwner()?accCode():'';$('#accRow').hidden=!ac;$('#accOut').textContent=ac;openOv('readyOv')}
+$('#copyAcc').onclick=()=>copy($('#accOut').textContent,'Access code copied. Keep it somewhere safe.');
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy did not work here. Select the text and copy it.')}}
 $('#copyBtn').onclick=()=>{$('#linkIn').select();copy($('#linkIn').value,'Link copied!')};$('#copyCode').onclick=()=>copy(cur.code,'Tree code copied!');
 $('#shareBtn').onclick=openReady;$('#editBtn').onclick=()=>{location.hash='edit'};

@@ -359,6 +359,57 @@ p{margin:0}
  .pcacts{width:100%;flex-direction:column}.pcacts .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.pcbg,.pcshadow{animation:none}}
+/* create journey: full screen, one question per step */
+.wizOn .top,.wizOn .foot,.wizOn #snow{display:none}
+.cwiz{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0,#173a2d,var(--bg) 70%);overflow:hidden}
+.cwiz:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cwiz>*{position:relative}
+.chd{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 4px;max-width:720px;width:100%;margin:0 auto}
+.chd b{text-align:center;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.cib{width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;transition:background .2s}
+.cib:hover{background:rgba(255,255,255,.07)}.cib svg{width:24px;height:24px}
+.cprog{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 16px 0}
+.cprog .prog{margin:0;width:min(220px,56vw);gap:5px}.cprog .prog i{height:4px;transition:background .3s}
+.cprog span{font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;min-width:36px}
+.cmain{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;width:100%;max-width:720px;margin:0 auto;padding:0 16px}
+.cmain.mid{justify-content:center}
+.chead{text-align:center;padding:22px 0 10px}
+.chead h2{font-size:clamp(26px,6.4vw,34px);letter-spacing:-.03em}
+.chead .sub{margin:8px 0 0;color:var(--mute);font-size:16px}
+.cmain.mid .chead{padding-bottom:22px}
+.cstage{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:6px}
+.cstage .wprev{position:relative;top:0;height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:600/760;margin:0 auto;border-radius:24px;box-shadow:0 28px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.arw{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.03);color:var(--ink);display:grid;place-items:center;transition:background .2s,transform .2s}
+.arw:hover{background:rgba(255,255,255,.09)}.arw:active{transform:scale(.94)}.arw svg{width:22px;height:22px}
+.cnm{padding:12px 0 2px;font-size:19px;font-weight:700;letter-spacing:-.01em;text-align:center}
+#wBody{width:100%}
+.cin{position:relative;width:100%;max-width:520px;margin:0 auto}
+.cin input{width:100%;min-height:64px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:var(--ink);font:600 21px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;padding:0 74px;transition:border-color .2s,background .2s}
+.cin input:focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,.07)}
+.cin input::placeholder{color:#7f978a;font-weight:500}
+.cin span{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cin+.hint{text-align:center;margin-top:12px}
+.styl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:520px;margin:0 auto}
+.styl .op{padding:12px 12px 16px;border-radius:22px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.12)}
+.styl .op[aria-pressed=true]{border-color:var(--gold);background:rgba(242,195,91,.08);box-shadow:0 0 0 4px rgba(242,195,91,.12)}
+.styl .pic{aspect-ratio:1;border-radius:16px;background:radial-gradient(circle at 50% 35%,#24564a,#12302a)}
+.styl .op>span{font-size:18px}.styl .op small{font-size:14px;margin-top:4px}
+.styl .bdg{position:absolute;top:22px;right:22px;padding:4px 10px;border-radius:12px;background:var(--gold);color:#3a2708;font-size:13px;font-weight:800}
+.crow{display:flex;justify-content:safe center;gap:10px;overflow-x:auto;padding:14px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;width:100%}
+.crow::-webkit-scrollbar{height:4px}.crow::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:2px}
+.cth{flex:0 0 auto;width:76px;height:76px;border-radius:18px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);padding:6px;display:grid;place-items:center;scroll-snap-align:center;transition:border-color .2s,transform .2s,background .2s}
+.cth:active{transform:scale(.95)}
+.cth[aria-pressed=true]{border-color:var(--gold);background:rgba(242,195,91,.12);box-shadow:0 0 0 3px rgba(242,195,91,.14)}
+.cth img,.cth svg{width:100%;height:100%;object-fit:contain}
+.cth.bgt{width:104px;padding:4px}.cth.bgt img{object-fit:cover;border-radius:13px}
+.cth .swc{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),inset 0 4px 8px rgba(255,255,255,.25)}
+.cfoot{padding:10px 16px max(16px,env(safe-area-inset-bottom));width:100%;max-width:720px;margin:0 auto}
+.cfoot .btn{min-height:58px;font-size:18px;border-radius:18px}.cfoot .btn svg{width:20px;height:20px}
+.save{text-align:center}.save h2{font-size:28px}
+.safe{display:flex;align-items:center;justify-content:center;gap:8px;color:#9fd4b4;margin:10px 0 22px;font-size:15px}.safe svg{width:20px;height:20px}
+.saveNote{color:var(--mute);font-size:14px;margin:12px auto 4px;max-width:30em}
+@media(max-height:700px){.chead{padding-top:12px}.cth{width:64px;height:64px}.cth.bgt{width:88px}}
+@media(min-width:900px){.cmain{max-width:760px}.cstage{grid-template-columns:64px minmax(0,1fr) 64px}}
 @media(min-width:760px){.ov{align-items:center}.sheet{border-radius:26px;max-height:88vh}}
 @media(min-width:980px){
  .tv{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:clamp(28px,4vw,64px);row-gap:22px}
@@ -396,7 +447,7 @@ p{margin:0}
     <a class="btn" href="#create" id="createBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Create my tree</a>
     <button class="btn ghost" type="button" id="openMine" hidden>Open my tree</button>
    </div>
-   <form class="code" id="codeForm" autocomplete="off"><label for="codeIn" class="sr" hidden>Tree code</label><input id="codeIn" maxlength="8" placeholder="Have a tree code? Type it here" aria-label="Tree code"><button class="btn ghost" type="submit">Open</button></form>
+   <form class="code" id="codeForm" autocomplete="off"><label for="codeIn" class="sr" hidden>Tree code</label><input id="codeIn" maxlength="120" placeholder="Tree code or access code? Type it here" aria-label="Tree code"><button class="btn ghost" type="submit">Open</button></form>
   </div>
   <div class="heroArt" id="heroArt" aria-label="A Christmas tree with ornaments in a cosy room" role="img"><svg id="heroSvg" viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice"></svg><div class="t3" id="heroT3"></div></div>
  </div>
@@ -416,18 +467,20 @@ p{margin:0}
  </div>
 </section>
 
-<section class="view" id="vCreate" hidden>
- <div class="wiz">
-  <div class="wprev" id="wPrev"><svg id="wSvg" viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="t3" id="wT3" hidden></div><div class="nm" id="wNm"></div></div>
-  <div class="wbox">
-   <div class="prog" id="prog"><i></i><i></i><i></i><i></i><i></i></div>
-   <div class="stepN" id="stepN">Step 1 of 5</div>
-   <h2 id="wTitle">Name your tree</h2>
-   <p class="sub" id="wSub">This is the name your friends will see.</p>
-   <div id="wBody"></div>
-   <div class="wnav"><button class="btn ghost" type="button" id="wBack">Back</button><button class="btn" type="button" id="wNext">Next</button></div>
+<section class="view cwiz" id="vCreate" hidden>
+ <header class="chd"><button class="cib" type="button" id="wBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="wHd">New tree</b><button class="cib" type="button" id="wClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>
+ <div class="cprog"><div class="prog" id="prog"><i></i><i></i><i></i><i></i><i></i></div><span id="stepN">1 / 5</span></div>
+ <div class="cmain" id="cMain">
+  <div class="chead"><h2 id="wTitle">What should we call you?</h2><p class="sub" id="wSub">It goes on your tree.</p></div>
+  <div class="cstage" id="cStage" hidden>
+   <button class="arw" type="button" id="wL" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <div class="wprev" id="wPrev"><svg id="wSvg" viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="t3" id="wT3" hidden></div></div>
+   <button class="arw r" type="button" id="wR" aria-label="Next option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
+  <div class="cnm" id="wNm" hidden></div>
+  <div id="wBody"></div>
  </div>
+ <div class="cfoot"><button class="btn wide" type="button" id="wNext">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </section>
 
 <section class="view" id="vInvite" hidden>
@@ -538,10 +591,18 @@ p{margin:0}
  <div class="link"><input id="linkIn" readonly><button class="btn gold" type="button" id="copyBtn">Copy</button></div>
  <div class="soc" id="soc"></div>
  <div class="tcode"><div><span>Tree code</span><br><b id="codeOut">------</b></div><button class="btn ghost" type="button" id="copyCode" style="min-height:44px;margin:0;font-size:15px">Copy code</button></div>
+ <div class="tcode" id="accRow" hidden><div><span>Access code</span><br><b id="accOut" style="display:block;font-size:14px;letter-spacing:.02em;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b></div><button class="btn ghost" type="button" id="copyAcc" style="min-height:44px;margin:0;font-size:15px">Copy</button></div>
  <p class="note2" id="readyNote">Friends open the link, tap Leave a wish and hang an ornament. To let them write, share this page with them as Editors from the Share menu on claude.ai.</p>
  <button class="btn wide" type="button" data-close>See my tree</button>
 </div></div>
 
+<div class="ov" id="saveOv" hidden><div class="sheet dark save" role="dialog" aria-modal="true" aria-labelledby="saveH">
+ <div class="shd"><span style="flex:1"></span><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+ <h2 id="saveH">Save your tree</h2>
+ <p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Private wishes stay sealed for you</p>
+ <button class="btn wide" type="button" id="saveGuest">Save as guest</button>
+ <p class="saveNote" id="saveNote">You get an access code to open and manage your tree later, on any device.</p>
+</div></div>
 <div class="ov pcov" id="doneOv" hidden role="dialog" aria-modal="true" aria-labelledby="doneH">
  <div class="pcbg" id="pcBg"></div>
  <button class="x pcx" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
