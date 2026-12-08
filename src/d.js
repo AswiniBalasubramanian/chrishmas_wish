@@ -21,10 +21,12 @@ let mus=false,musT=null;function setMusic(on){mus=on;$('#musBtn').setAttribute('
 $('#musBtn').onclick=()=>setMusic(!mus);$('#musFun').onclick=()=>setMusic(!mus);
 
 /* ---------- snow ---------- */
-let blizzard=false;{const c=$('#snow'),g=c.getContext('2d');let W,H,fl=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+let blizzard=false,snowOn=LS.get('wp-snow',true)!==false;{const c=$('#snow'),g=c.getContext('2d');let W,H,fl=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
  const mk=()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,s:.3+Math.random()*.9,w:Math.random()*6});for(let i=0;i<70;i++)fl.push(mk());
- if(!RM){const tick=()=>{g.clearRect(0,0,W,H);const want=blizzard?320:70;while(fl.length<want)fl.push(mk());if(fl.length>want)fl.length=want;g.fillStyle='rgba(255,255,255,.8)';for(const f of fl){f.y+=f.s*(blizzard?2.4:1);f.w+=.01;f.x+=Math.sin(f.w)*.4+(blizzard?1.2:0);if(f.y>H+4){f.y=-4;f.x=Math.random()*W}if(f.x>W+4)f.x=-4;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}requestAnimationFrame(tick)};tick()}}
-$('#snowFun').onclick=()=>{blizzard=!blizzard;$('#snowFun').setAttribute('aria-pressed',blizzard);if(RM)toast('Snow is paused because reduced motion is on.')};
+ if(!RM){const tick=()=>{g.clearRect(0,0,W,H);if(!snowOn){requestAnimationFrame(tick);return}const want=blizzard?320:70;while(fl.length<want)fl.push(mk());if(fl.length>want)fl.length=want;g.fillStyle='rgba(255,255,255,.8)';for(const f of fl){f.y+=f.s*(blizzard?2.4:1);f.w+=.01;f.x+=Math.sin(f.w)*.4+(blizzard?1.2:0);if(f.y>H+4){f.y=-4;f.x=Math.random()*W}if(f.x>W+4)f.x=-4;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}requestAnimationFrame(tick)};tick()}}
+const setSnow=on=>{snowOn=on;LS.set('wp-snow',on);$('#snowBtn').setAttribute('aria-pressed',on);$('#snowBtn').setAttribute('aria-label',on?'Turn snowfall off':'Turn snowfall on');$('#snow').style.opacity=on?1:0};setSnow(snowOn);
+$('#snowBtn').onclick=()=>{setSnow(!snowOn);toast(snowOn?'Snowfall on':'Snowfall off',1600)};
+$('#snowFun').onclick=()=>{if(!snowOn)setSnow(true);blizzard=!blizzard;$('#snowFun').setAttribute('aria-pressed',blizzard);if(RM)toast('Snow is paused because reduced motion is on.')};
 $('#inspFun').onclick=async()=>{const t=INSP[Math.floor(Math.random()*INSP.length)];try{await navigator.clipboard.writeText(t);toast('Copied: '+t,5000)}catch(e){toast(t,6000)}};
 
 /* ---------- sealed letters: RSA-OAEP wraps an AES-GCM key ---------- */
@@ -105,7 +107,7 @@ function wStep(){const st=STEPS[wi];$('#stepN').textContent=`Step ${wi+1} of 5`;
  else if(wi===2)h=`<div class="opts c4" data-k="color">${WP.TC.map((t,i)=>op(t.k,wz.color,`<div class="pic tpv"><svg viewBox="70 150 460 600" aria-hidden="true">${WP.paintTree(t.k,wz.top||'star',{lo:1,pf:'tc'+i})}</svg></div>`,t.n)).join('')}</div>`;
  else if(wi===3){h=`<div class="opts c4" data-k="top">${WP.TOPS.map(t=>op(t.k,wz.top,`<div class="pic tpi" data-tk="${t.k}">${WP.topIcons[t.k]?`<img src="${WP.topIcons[t.k]}" alt="">`:`<svg viewBox="-60 -60 120 120">${t.svg}</svg>`}</div>`,t.n)).join('')}</div>`;
   if(WP.has3D()&&!RM)setTimeout(()=>WP.makeTopIcons(WP.TOPS.map(t=>t.k),(k,src)=>{const b=document.querySelector(`#wBody .tpi[data-tk="${k}"]`);if(b&&!b.querySelector('img'))b.innerHTML=`<img src="${src}" alt="">`}).catch(()=>{}),50)}
- else h=`<div class="opts c4" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))" data-k="bg">${WP.BGS.map(b=>op(b.k,wz.bg,`<div class="pic" style="aspect-ratio:3/4"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.bgSVG(b.k,'w'+b.k)}</svg></div>`,b.n)).join('')}</div>`;
+ else h=`<div class="opts c4" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))" data-k="bg">${WP.BGS.map(b=>op(b.k,wz.bg,`<div class="pic scn"><svg viewBox="0 30 600 760" preserveAspectRatio="xMidYMid slice">${WP.miniScene({color:wz.color,top:wz.top,bg:b.k},'w'+b.k)}</svg></div>`,b.n)).join('')}</div>`;
  $('#wBody').innerHTML=h;
  if(wi===0){const i=$('#wName');i.oninput=()=>{wz.name=i.value;$('#wHint').textContent=ownerTitle(i.value||'Your name');$('#wNm').textContent=ownerTitle(i.value)};i.onkeydown=e=>{if(e.key==='Enter')$('#wNext').click()};if(matchMedia('(min-width:760px)').matches)i.focus()}
  const box=$('#wBody .opts');if(box)box.onclick=e=>{const b=e.target.closest('.op');if(!b)return;const k=box.dataset.k;wz[k]=b.dataset.v;$$('#wBody .op').forEach(x=>x.setAttribute('aria-pressed',x===b));sfx.tap();wPrev(k==='style')}}
