@@ -1388,7 +1388,7 @@ const accCode=()=>{const id=LS.get('wp3-me',null);return id&&id.uid?btoa(id.uid+
 async function saveTree(){const b=$('#wNext');b.disabled=true;b.textContent='Planting your tree…';
  try{let pub=wz.edit?myTree.pub:'';if(!pub&&CS){const k=await genKeys();pub=k.pub;await S.setKey({priv:k.priv});priv=k.priv}
   const t={name:String(wz.name).trim().slice(0,30),style:wz.style,color:wz.color,top:wz.top,bg:wz.bg,code:wz.edit?myTree.code:mkCode(),pub,at:Date.now()};
-  await S.save(t);LS.set('wp3-name',t.name);LS.set('wp3-tree',t);myTree=cleanTree({...t,owner:me.id});$('#mineBtn').hidden=false;sfx.hang();
+  const sv=await S.save(t);if(sv&&sv.code)t.code=sv.code;LS.set('wp3-name',t.name);LS.set('wp3-tree',t);myTree=cleanTree({...t,owner:me.id});$('#mineBtn').hidden=false;sfx.hang();
   const wasEdit=wz.edit;kill3();wP3=null;location.hash='tree-'+t.code;if(!wasEdit)setTimeout(openReady,500);else toast('Your tree is updated.')}
  catch(e){toast(e&&e.message&&e.message!=='Request failed'&&!/fetch|network/i.test(e.message)?e.message:'Your tree could not be saved. Check your connection and try again.',6000)}
  b.disabled=false;b.innerHTML=(wz.edit?'Save changes':'Save my tree')+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
@@ -1400,7 +1400,7 @@ function openTree(code){show('vTree');$('#vTree').classList.remove('nf');$('#nfB
  let first=true;
  unsub.push(S.watchTree(code,t=>{if(t===undefined){$('#tName').textContent='This tree could not be loaded';return}
   if(!t){const mine=LS.get('wp3-tree',null);
-   if(mine&&mine.code===code&&me.web&&!healed[code]){healed[code]=1;S.save(mine).then(()=>{myTree=cleanTree({...mine,owner:me.id});openTree(code)}).catch(()=>nf());return}
+   if(mine&&mine.code===code&&me.web&&!healed[code]){healed[code]=1;S.save(mine).then(sv=>{const c=sv&&sv.code||code;myTree=cleanTree({...mine,code:c,owner:me.id});LS.set('wp3-tree',myTree);if(c!==code)location.hash='tree-'+c;else openTree(code)}).catch(()=>nf());return}
    return nf()}
   $('#vTree').classList.remove('nf');$('#nfBox').hidden=true;
   const prev=cur;cur=cleanTree(t);if(first||!prev||prev.style!==cur.style||prev.color!==cur.color||prev.top!==cur.top||prev.bg!==cur.bg)drawTree(first);first=false;renderHead();if(wantCompose){wantCompose=false;openCompose()}}));
